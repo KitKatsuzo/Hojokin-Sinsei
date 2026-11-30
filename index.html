@@ -144,7 +144,8 @@
 
 <script>
 // ===== 設定：デプロイした Worker のURL =====
-const API_BASE = "https://hojokin-navi-api.YOUR-SUBDOMAIN.workers.dev";
+// ↓↓↓ ここを wrangler deploy で表示された Worker のURLに書き換える（最後に / は付けない）
+const API_BASE = "https://square-mode-47a7.7010uno19.workers.dev";
 const MOCK = new URLSearchParams(location.search).has("mock"); // ?mock で API なしの画面確認
 
 const $ = (id) => document.getElementById(id);
