@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>補助金ナビ｜どこで・何をしたいかで補助金を探して下書き</title>
+<meta name="description" content="所在地とやりたいことを入れるだけで、国・都道府県・市町村の補助金を探し、要件チェックと申請書の下書きまで作ります。">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#fff; --ink:#1d2321; --sub:#5d6662; --line:#e3e1da;
+    --accent:#1f6f5c; --accent-2:#e7f2ee; --ok:#1f7a4d; --ng:#b3402f; --q:#a86a00;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.7;font-size:16px}
+  a{color:var(--accent)}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+  header h1{font-size:26px;margin:8px 0 4px;letter-spacing:.02em}
+  header p{margin:0;color:var(--sub);font-size:14px}
+  .notice{background:#fff8e6;border:1px solid #f0dfb4;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5414;margin:16px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:16px 0}
+  label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+  label small{font-weight:400;color:var(--sub);margin-left:6px}
+  .req{color:var(--ng);font-size:12px;margin-left:4px}
+  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fcfcfa}
+  textarea{min-height:84px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.row{grid-template-columns:1fr}}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 18px;cursor:pointer}
+  .primary{background:var(--accent);color:#fff;width:100%;margin-top:18px;font-size:17px}
+  .primary:disabled{opacity:.5;cursor:wait}
+  .ghost{background:var(--accent-2);color:var(--accent);padding:10px 14px;font-size:14px}
+  .progress{font-size:13px;color:var(--sub)}
+  .progress ol{margin:8px 0 0;padding-left:20px;max-height:180px;overflow:auto}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--accent-2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .summary{font-size:15px}
+  .muted{color:var(--sub);font-size:13px}
+  .cand h3{margin:0 0 4px;font-size:18px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-2);color:var(--accent)}
+  .tag.wait{background:#eee;color:#555}
+  .money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .money div{background:#f7f7f3;border-radius:10px;padding:8px;text-align:center}
+  .money b{display:block;font-size:18px}
+  .money span{font-size:11px;color:var(--sub)}
+  .checks{list-style:none;padding:0;margin:8px 0}
+  .checks li{padding:4px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+  .ok{color:var(--ok)} .ng{color:var(--ng)} .q{color:var(--q)}
+  .first{background:var(--accent-2);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .draft{font-size:15px;overflow-wrap:anywhere}
+  .draft h1{font-size:20px} .draft h2{font-size:17px;border-left:4px solid var(--accent);padding-left:8px;margin-top:24px}
+  .draft h3{font-size:15px}
+  .draft table{border-collapse:collapse;width:100%;font-size:13px;display:block;overflow-x:auto}
+  .draft th,.draft td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  .draft blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--sub)}
+  .draft mark{background:#fff1c7;padding:0 2px;border-radius:3px}
+  .error{background:#fdeceb;border:1px solid #f2c4bf;color:var(--ng);border-radius:10px;padding:10px 12px}
+  .hidden{display:none}
+  footer{font-size:12px;color:var(--sub);margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>補助金ナビ</h1>
+    <p>どこで・何をしたいかを入れると、国・都道府県・市町村・商工会の補助金を探して、申請書の下書きまで作ります。</p>
+  </header>
+
+  <div class="notice">
+    結果はAIが作る<b>参考情報</b>です。金額や締切は必ずリンク先の公式ページで確認してください。提出する書類は、ご自身で仕上げてください。
+  </div>
+
+  <form id="form" class="card" autocomplete="on">
+    <label for="where">どこで<span class="req">必須</span><small>市町村まで</small></label>
+    <input id="where" name="where" placeholder="例：京都府京田辺市" required maxlength="60">
+
+    <label for="business">どんな事業<span class="req">必須</span></label>
+    <textarea id="business" name="business" placeholder="例：小中学生向けの個別指導塾" required maxlength="400"></textarea>
+
+    <label for="want">補助金で何をしたい<span class="req">必須</span></label>
+    <textarea id="want" name="want" placeholder="例：教室にタブレット10台と学習アプリを入れて、授業を効率化したい" required maxlength="600"></textarea>
+
+    <div class="row">
+      <div>
+        <label for="budget">使う予定の金額<small>万円</small></label>
+        <input id="budget" name="budget" inputmode="decimal" placeholder="例：60" maxlength="40">
+      </div>
+      <div>
+        <label for="form-type">形態</label>
+        <select id="form-type" name="form">
+          <option value="">選択してください</option>
+          <option>開業前</option>
+          <option>個人事業主</option>
+          <option>法人</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="since">開業・設立した時期</label>
+        <input id="since" name="since" placeholder="例：2024年4月" maxlength="40">
+      </div>
+      <div>
+        <label for="employees">従業員数</label>
+        <input id="employees" name="employees" placeholder="例：3人" maxlength="20">
+      </div>
+    </div>
+    <label for="when">いつ実施したい</label>
+    <input id="when" name="when" placeholder="例：2027年4月まで" maxlength="40">
+
+    <button class="primary" id="submit" type="submit">補助金を探して下書きまで作る</button>
+    <p class="muted" style="margin:8px 0 0">検索に1〜3分、下書きにさらに1〜2分かかります。</p>
+  </form>
+
+  <section id="status" class="card progress hidden" aria-live="polite">
+    <div id="status-head"></div>
+    <ol id="log"></ol>
+  </section>
+
+  <section id="error" class="error hidden" role="alert"></section>
+
+  <section id="results" class="hidden">
+    <div class="card summary" id="summary"></div>
+    <div id="cands"></div>
+    <div id="excluded"></div>
+  </section>
+
+  <section id="draft-wrap" class="card hidden">
+    <div class="actions" style="margin:0 0 8px">
+      <button class="ghost" id="copy">コピー</button>
+      <button class="ghost" id="download">Markdownで保存</button>
+    </div>
+    <div id="draft" class="draft"></div>
+  </section>
+
+  <footer>
+    国の補助金は <a href="https://www.jgrants-portal.go.jp/" target="_blank" rel="noopener">Jグランツ</a> の公開APIを利用しています。
+    補助金の申請書類を報酬を得て作成・代理提出することは行政書士の業務です。困ったときは商工会・商工会議所や行政書士に相談してください。
+  </footer>
+</div>
+
+<script>
+// ===== 設定：デプロイした Worker のURL =====
+const API_BASE = "https://hojokin-navi-api.YOUR-SUBDOMAIN.workers.dev";
+const MOCK = new URLSearchParams(location.search).has("mock"); // ?mock で API なしの画面確認
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : "");
+let profile = null, lastDraft = "", lastDraftName = "";
+
+// 入力を覚えておく（使えない環境でも動くように）
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("hojokin-navi") || "null"); } catch { return null; } },
+  set(v){ try { localStorage.setItem("hojokin-navi", JSON.stringify(v)); } catch {} },
+};
+const saved = store.get();
+if (saved) for (const [k, v] of Object.entries(saved)) { const el = document.querySelector(`[name="${k}"]`); if (el) el.value = v; }
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  profile = Object.fromEntries(new FormData(e.target).entries());
+  store.set(profile);
+  hide("error"); hide("results"); hide("draft-wrap");
+  $("cands").innerHTML = ""; $("excluded").innerHTML = "";
+  setBusy(true);
+  try {
+    startStatus("補助金を探しています");
+    const data = await call("/api/search", { profile });
+    renderResults(data);
+    const top = (data.candidates || [])[0];
+    if (top) await makeDraft(top);          // 一番おすすめの下書きまで一括で作る
+    else endStatus("条件に合う補助金は見つかりませんでした");
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    setBusy(false);
+  }
+});
+
+async function makeDraft(cand) {
+  hide("error");
+  setBusy(true);
+  startStatus(`「${cand.name}」の下書きを作っています`);
+  try {
+    const { markdown } = await call("/api/draft", { profile, candidate: cand });
+    lastDraft = markdown; lastDraftName = cand.name;
+    $("draft").innerHTML = md(markdown);
+    show("draft-wrap");
+    endStatus("下書きができました");
+    $("draft-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+// ===== API（NDJSON で進捗を受け取る） =====
+async function call(path, payload) {
+  if (MOCK) return mock(path);
+  const res = await fetch(API_BASE + path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  if (!res.ok || !res.body) {
+    let msg = `通信エラー（${res.status}）`;
+    try { msg = (await res.json()).error || msg; } catch {}
+    throw new Error(msg);
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", result = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line) continue;
+      let ev; try { ev = JSON.parse(line); } catch { continue; }
+      if (ev.type === "progress") log(ev.message);
+      else if (ev.type === "result") result = ev.data;
+      else if (ev.type === "error") throw new Error(ev.message);
+    }
+  }
+  if (!result) throw new Error("途中で接続が切れました。もう一度試してください。");
+  return result;
+}
+
+// ===== 表示 =====
+function renderResults(d) {
+  const asm = (d.assumptions || []).map((a) => `<li>${esc(a)}</li>`).join("");
+  const qs = (d.questions || []).map((a) => `<li>${esc(a)}</li>`).join("");
+  $("summary").innerHTML = `
+    <b>結論</b><p style="margin:4px 0 8px">${esc(d.summary)}</p>
+    ${asm ? `<details><summary class="muted">前提にしたこと</summary><ul class="muted">${asm}</ul></details>` : ""}
+    ${qs ? `<details><summary class="muted">分かると精度が上がること</summary><ul class="muted">${qs}</ul></details>` : ""}`;
+
+  $("cands").innerHTML = (d.candidates || []).map((c, i) => candCard(c, i)).join("");
+  (d.candidates || []).forEach((c, i) => {
+    $(`draft-${i}`).addEventListener("click", () => makeDraft(c));
+  });
+
+  const ex = d.excluded || [];
+  $("excluded").innerHTML = ex.length ? `<details class="card"><summary>対象外にした補助金（${ex.length}件）</summary>
+    <ul>${ex.map((x) => `<li><b>${esc(x.name)}</b>：${esc(x.reason)}</li>`).join("")}</ul></details>` : "";
+  show("results");
+}
+
+function candCard(c, i) {
+  const url = safeUrl(c.url);
+  const days = c.deadline ? Math.ceil((new Date(c.deadline + "T23:59:59+09:00") - Date.now()) / 86400000) : null;
+  const dl = days == null ? "" : days >= 0 ? `あと${days}日` : "締切済み";
+  const icon = { ok: '<span class="ok">✅</span>', ng: '<span class="ng">❌</span>', unknown: '<span class="q">❓</span>' };
+  const man = (v) => (v == null || v === "" ? "—" : `${Number(v).toLocaleString()}万円`);
+  return `<article class="card cand">
+    <div class="muted">${i + 1}位・${esc(c.level)}・${esc(c.agency)}</div>
+    <h3>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</h3>
+    <div class="tags">
+      <span class="tag ${c.status === "公募中" ? "" : "wait"}">${esc(c.status)}</span>
+      ${dl ? `<span class="tag">${esc(dl)}</span>` : ""}
+      ${c.fit ? `<span class="tag">相性：${esc({ high: "高", mid: "中", low: "低" }[c.fit] || c.fit)}</span>` : ""}
+    </div>
+    <div class="money">
+      <div><b>${man(c.max_amount_man)}</b><span>上限</span></div>
+      <div><b>${esc(c.rate || "—")}</b><span>補助率</span></div>
+      <div><b>${man(c.estimated_man)}</b><span>もらえる見込み</span></div>
+    </div>
+    ${c.estimate_note ? `<div class="muted">${esc(c.estimate_note)}</div>` : ""}
+    <div class="muted">公募期間：${esc(c.period || "要確認")}</div>
+    <ul class="checks">${(c.checks || []).map((k) => `<li>${icon[k.result] || "・"} ${esc(k.item)}${k.note ? `<span class="muted">（${esc(k.note)}）</span>` : ""}</li>`).join("")}</ul>
+    ${c.confirm_contact ? `<div class="muted">確認先：${esc(c.confirm_contact)}</div>` : ""}
+    ${c.first_step ? `<div class="first">まずやること：${esc(c.first_step)}</div>` : ""}
+    <div class="actions"><button class="ghost" id="draft-${i}" type="button">この補助金の下書きを作る</button></div>
+  </article>`;
+}
+
+// ===== 最小限の Markdown 表示（HTMLは全部エスケープ） =====
+function md(src) {
+  const lines = src.replace(/\r/g, "").split("\n");
+  let html = "", inList = null, table = [];
+  const inline = (t) => esc(t)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/【要確認[:：]?([^】]*)】/g, "<mark>【要確認:$1】</mark>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s（(])(https?:\/\/[^\s<）)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  const closeList = () => { if (inList) { html += `</${inList}>`; inList = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter((r) => !/^\s*\|?\s*:?-{2,}/.test(r));
+    const cells = (r) => r.replace(/^\s*\||\|\s*$/g, "").split("|").map((c) => inline(c.trim()));
+    html += "<table>" + rows.map((r, i) => "<tr>" + cells(r).map((c) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("") + "</tr>").join("") + "</table>";
+    table = [];
+  };
+  for (const line of lines) {
+    if (/^\s*\|.*\|\s*$/.test(line)) { closeList(); table.push(line); continue; }
+    flushTable();
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { closeList(); const n = m[1].length; html += `<h${n}>${inline(m[2])}</h${n}>`; }
+    else if ((m = line.match(/^\s*[-*]\s+\[( |x)\]\s+(.*)/i))) { if (inList !== "ul") { closeList(); html += "<ul>"; inList = "ul"; } html += `<li>${m[1].trim() ? "☑" : "☐"} ${inline(m[2])}</li>`; }
+    else if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (inList !== "ul") { closeList(); html += "<ul>"; inList = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (inList !== "ol") { closeList(); html += "<ol>"; inList = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^>\s?(.*)/))) { closeList(); html += `<blockquote>${inline(m[1])}</blockquote>`; }
+    else if (!line.trim()) { closeList(); }
+    else { closeList(); html += `<p>${inline(line)}</p>`; }
+  }
+  closeList(); flushTable();
+  return html;
+}
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lastDraft); $("copy").textContent = "コピーしました"; }
+  catch { $("copy").textContent = "コピーできませんでした"; }
+  setTimeout(() => ($("copy").textContent = "コピー"), 1800);
+});
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastDraft], { type: "text/markdown" }));
+  a.download = `${lastDraftName || "申請書"}_下書き.md`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// ===== 小物 =====
+function show(id){ $(id).classList.remove("hidden"); }
+function hide(id){ $(id).classList.add("hidden"); }
+function setBusy(b){
+  $("submit").disabled = b;
+  document.querySelectorAll('[id^="draft-"]').forEach((el) => (el.disabled = b));
+}
+function startStatus(t){ $("status-head").innerHTML = `<span class="spinner"></span>${esc(t)}`; $("log").innerHTML = ""; show("status"); }
+function endStatus(t){ $("status-head").textContent = t; }
+function log(t){ const li = document.createElement("li"); li.textContent = t; $("log").appendChild(li); $("log").scrollTop = 1e6; }
+function showError(m){ $("error").textContent = m; show("error"); endStatus("止まりました"); }
+
+// ===== ?mock 用のサンプル（実在の制度ではありません） =====
+async function mock(path) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (path === "/api/search") {
+    for (const m of ["Jグランツで国の補助金を確認中", "検索: ○○市 補助金 中小企業", "確認: https://example.jp/hojokin"]) { log(m); await wait(400); }
+    return {
+      summary: "【サンプル表示】これは画面確認用の架空データです。",
+      assumptions: ["開業前のため、事業者になるまで申請できない制度があります"],
+      candidates: [{
+        name: "サンプル市 創業支援補助金（架空）", level: "市町村", agency: "サンプル市", url: "https://example.jp/",
+        status: "公募中", period: "2026年12月1日〜2027年1月31日", deadline: "2027-01-31",
+        max_amount_man: 50, rate: "2/3", estimated_man: 40, estimate_note: "60万円 × 2/3 = 40万円（上限50万円以内）",
+        fit: "high",
+        checks: [{ item: "市内に事業所がある", result: "ok" }, { item: "開業後1年以内", result: "unknown", note: "開業予定日を確認" }],
+        confirm_contact: "サンプル市 産業振興課", first_step: "商工会で事前相談の予約をする",
+      }],
+      excluded: [{ name: "サンプル県 設備補助金（架空）", reason: "従業員5人以上が条件" }],
+      questions: ["開業予定日"],
+    };
+  }
+  log("確認: https://example.jp/youryou.pdf"); await wait(500);
+  return { markdown: "# サンプル市 創業支援補助金（架空）申請書 下書き\n> 画面確認用のサンプルです\n## 経費と補助金額\n| 経費 | 金額 |\n|---|---|\n| タブレット | 40万円 |\n| アプリ | 20万円 |\n## 必要書類チェックリスト\n- [ ] 見積書\n- [ ] 開業届の写し【要確認: 開業日】" };
+}
+</script>
+</body>
+</html>

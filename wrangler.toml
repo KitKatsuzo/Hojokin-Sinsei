@@ -1,0 +1,21 @@
+name = "hojokin-navi-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# GitHub Pages のURL（カンマ区切りで複数可）。ローカル確認用に localhost も入れている
+ALLOWED_ORIGIN = "https://kitkatsuzo.github.io,http://localhost:8000"
+MODEL = "claude-sonnet-5-5"
+SEARCH_LIMIT_PER_IP = "3"   # 1人1日の検索回数
+DRAFT_LIMIT_PER_IP = "5"    # 1人1日の下書き回数
+GLOBAL_DAILY_LIMIT = "100"  # 全体の1日上限（API代の上限ガード）
+MAX_SEARCHES = "14"         # 1回の検索で使うWeb検索の最大回数
+MAX_FETCHES = "8"           # 1回の検索で読むページの最大数
+
+# 回数制限用 KV。`npx wrangler kv namespace create RATE` で作った id に置き換える
+[[kv_namespaces]]
+binding = "RATE"
+id = "ここにKVのIDを入れる"
+
+# APIキーは秘密情報なのでここには書かない:
+#   npx wrangler secret put ANTHROPIC_API_KEY
