@@ -2,365 +2,913 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>補助金ナビ｜どこで・何をしたいかで補助金を探して下書き</title>
-<meta name="description" content="所在地とやりたいことを入れるだけで、国・都道府県・市町村の補助金を探し、要件チェックと申請書の下書きまで作ります。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17132A">
+<title>Lyric Lens — 洋楽をその場で和訳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f6f5f1; --card:#fff; --ink:#1d2321; --sub:#5d6662; --line:#e3e1da;
-    --accent:#1f6f5c; --accent-2:#e7f2ee; --ok:#1f7a4d; --ng:#b3402f; --q:#a86a00;
-    --radius:14px;
+    --night:#17132A; --dusk:#221C3B; --rule:#30295A; --mist:#EDE8F5; --haze:#9A93B3; --lamp:#F2B544;
+    --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+    --lvl:0;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.7;font-size:16px}
-  a{color:var(--accent)}
-  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
-  header h1{font-size:26px;margin:8px 0 4px;letter-spacing:.02em}
-  header p{margin:0;color:var(--sub);font-size:14px}
-  .notice{background:#fff8e6;border:1px solid #f0dfb4;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5414;margin:16px 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:16px 0}
-  label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-  label small{font-weight:400;color:var(--sub);margin-left:6px}
-  .req{color:var(--ng);font-size:12px;margin-left:4px}
-  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fcfcfa}
-  textarea{min-height:84px;resize:vertical}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:520px){.row{grid-template-columns:1fr}}
-  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 18px;cursor:pointer}
-  .primary{background:var(--accent);color:#fff;width:100%;margin-top:18px;font-size:17px}
-  .primary:disabled{opacity:.5;cursor:wait}
-  .ghost{background:var(--accent-2);color:var(--accent);padding:10px 14px;font-size:14px}
-  .progress{font-size:13px;color:var(--sub)}
-  .progress ol{margin:8px 0 0;padding-left:20px;max-height:180px;overflow:auto}
-  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--accent-2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .summary{font-size:15px}
-  .muted{color:var(--sub);font-size:13px}
-  .cand h3{margin:0 0 4px;font-size:18px}
-  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-2);color:var(--accent)}
-  .tag.wait{background:#eee;color:#555}
-  .money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-  .money div{background:#f7f7f3;border-radius:10px;padding:8px;text-align:center}
-  .money b{display:block;font-size:18px}
-  .money span{font-size:11px;color:var(--sub)}
-  .checks{list-style:none;padding:0;margin:8px 0}
-  .checks li{padding:4px 0;font-size:14px;border-bottom:1px dashed var(--line)}
-  .ok{color:var(--ok)} .ng{color:var(--ng)} .q{color:var(--q)}
-  .first{background:var(--accent-2);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .draft{font-size:15px;overflow-wrap:anywhere}
-  .draft h1{font-size:20px} .draft h2{font-size:17px;border-left:4px solid var(--accent);padding-left:8px;margin-top:24px}
-  .draft h3{font-size:15px}
-  .draft table{border-collapse:collapse;width:100%;font-size:13px;display:block;overflow-x:auto}
-  .draft th,.draft td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-  .draft blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--sub)}
-  .draft mark{background:#fff1c7;padding:0 2px;border-radius:3px}
-  .error{background:#fdeceb;border:1px solid #f2c4bf;color:var(--ng);border-radius:10px;padding:10px 12px}
-  .hidden{display:none}
-  footer{font-size:12px;color:var(--sub);margin-top:40px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--night);color:var(--mist);font-family:var(--gothic);font-size:15px;line-height:1.6;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px 22px}
+  .logo{font-family:var(--mincho);font-weight:700;font-size:19px;letter-spacing:.01em}
+  .tools{display:flex;gap:2px}
+  .langsel{display:flex;align-items:center;gap:6px;margin:0 6px 0 0;padding:0 4px 0 12px;height:36px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--rule);color:var(--haze);font-size:12px;cursor:pointer}
+  .langsel span{font-family:var(--mincho)}
+  .langsel select{width:auto;background:none;border:none;border-radius:0;padding:0 4px;font-size:14px;color:var(--mist);cursor:pointer}
+  .langsel select:focus{outline:none}
+  .langsel:focus-within{box-shadow:inset 0 0 0 1.5px var(--lamp)}
+  .langsel option{background:var(--dusk)}
+  .icon{width:42px;height:42px;border:none;background:none;border-radius:50%;display:grid;place-items:center;color:var(--haze)}
+  .icon:hover{color:var(--mist);background:rgba(237,232,245,.06)}
+  .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- now playing ---------- */
+  #nowPlaying{padding:22px 22px 0;max-width:640px;width:100%;margin:0 auto}
+  #title{font-family:var(--mincho);font-weight:700;font-size:28px;line-height:1.3;letter-spacing:.01em}
+  #title:empty,#artist:empty{display:none}
+  #artist{color:var(--haze);font-size:14px;margin-top:4px}
+  #extLink{color:var(--lamp);font-size:13px;margin-top:8px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  #status{font-size:13px;color:#E8CF9C;margin-top:10px;line-height:1.65}
+  #status:empty{display:none}
+  #meter{display:none!important}
+
+  /* ---------- lyrics ---------- */
+  #stage{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
+  #lyrics{max-width:640px;margin:0 auto;padding:18px 22px 150px}
+  #lyrics:empty{display:none}
+  .ln{padding:10px 0 12px}
+  .ln .ja{font-family:var(--mincho);font-weight:500;font-size:19px;line-height:1.7}
+  .ln .en{color:var(--haze);font-size:13px;line-height:1.55;margin-top:2px}
+  .ln.gap{padding:6px 0;color:var(--rule);font-size:12px}
+  .ln.gap .ja{font-family:var(--gothic);font-size:12px;color:var(--rule)}
+  .ln.here{border-left:2px solid var(--lamp);padding-left:14px;margin-left:-16px}
+  .ln.here::before{content:'今このあたり';display:block;color:var(--lamp);font-size:11px;margin-bottom:2px}
+  .pending{color:var(--haze);font-family:var(--gothic);font-size:14px}
+
+  #empty{display:none!important}
+
+  /* ---------- search: the main thing ---------- */
+  #top{max-width:640px;width:100%;margin:0 auto;padding:0 18px;transition:padding .45s cubic-bezier(.2,.8,.2,1)}
+  body:not(.has-song) #top{padding-top:12vh}
+  #hero{font-family:var(--mincho);font-weight:700;font-size:clamp(26px,7.4vw,36px);line-height:1.4;letter-spacing:.02em;padding:0 4px 22px}
+  #hero span{display:block;font-family:var(--gothic);font-weight:400;font-size:14px;color:var(--haze);letter-spacing:0;margin-top:10px;line-height:1.7}
+  body.has-song #hero{display:none}
+  #finder{position:relative;z-index:6}
+  #searchForm{display:flex;align-items:center;gap:6px;background:var(--dusk);border-radius:30px;padding:6px 6px 6px 18px;
+    box-shadow:inset 0 0 0 1px var(--rule);transition:box-shadow .2s}
+  #searchForm:focus-within{box-shadow:inset 0 0 0 1.5px var(--lamp)}
+  #searchForm > svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--haze);stroke-width:1.7;stroke-linecap:round}
+  #q{flex:1;min-width:0;background:none;border:none;border-radius:0;padding:12px 4px;font-family:var(--mincho);font-weight:500;font-size:19px}
+  body.has-song #q{font-size:16px;padding:8px 4px}
+  #q::placeholder{color:#6E6790;font-family:var(--gothic);font-weight:400;font-size:16px}
+  #q:focus{outline:none}
+  #q::-webkit-search-cancel-button{display:none}
+  #clearQ,#listenBtn{position:relative;flex:none;width:44px;height:44px;border:none;border-radius:50%;display:grid;place-items:center;background:none;color:var(--haze)}
+  #clearQ svg,#listenBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #listenBtn{color:var(--lamp);background:rgba(242,181,68,.1)}
+  #searchForm #clearQ{display:none}
+  #searchForm.typed #clearQ{display:grid}
+  body.has-song #listenBtn,body.has-song #clearQ{width:38px;height:38px}
+  #listenBtn::before,#listenBtn::after{content:'';position:absolute;border-radius:50%;pointer-events:none;border:1px solid transparent;transition:transform .09s linear,border-color .3s}
+  #listenBtn::before{inset:-6px} #listenBtn::after{inset:-13px}
+  #listenBtn.on{background:var(--lamp);color:var(--night)}
+  #listenBtn.on::before{border-color:rgba(242,181,68,.6);transform:scale(calc(1 + var(--lvl)*.35))}
+  #listenBtn.on::after{border-color:rgba(242,181,68,.3);transform:scale(calc(1 + var(--lvl)*.6))}
+  #listenBtn.busy svg{animation:breathe 1.6s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.35}}
+  #listenLabel{font-size:13px;color:var(--lamp);padding:8px 18px 0;min-height:0}
+  #listenLabel:empty{display:none}
+  #mictip{font-size:13px;color:var(--haze);padding:12px 6px 0}
+  body.has-song #mictip{display:none}
+  #results{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--dusk);border-radius:18px;
+    box-shadow:0 18px 50px rgba(5,3,15,.55),inset 0 0 0 1px var(--rule);max-height:62vh;overflow-y:auto;padding:4px 14px}
+  #results:empty{display:none}
+  #results .hint{padding:12px 4px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  /* ---------- sheets ---------- */
+  .sheet{position:fixed;inset:0;background:rgba(10,8,22,.62);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .sheet.open{display:flex}
+  .sheet .box{background:var(--dusk);width:100%;max-width:560px;border-radius:22px 22px 0 0;
+    padding:10px 22px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+  .sheet .box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--rule);margin:0 auto 16px}
+  .sheet h2{font-family:var(--mincho);font-weight:700;font-size:20px;margin-bottom:6px}
+  label{display:block;font-size:13px;color:var(--haze);margin:16px 0 6px}
+  input,select{width:100%;background:var(--night);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font-size:16px}
+  input::placeholder{color:#5F5880}
+  input:focus,select:focus{border-color:var(--lamp);outline:none}
+  .hint{font-size:12.5px;color:var(--haze);margin-top:8px;line-height:1.7}
+  .hint a{color:var(--lamp)}
+  .btns{display:flex;gap:10px;margin-top:22px}
+  .btns button,.sbtn{flex:1;height:48px;border-radius:24px;border:none;font-size:15px;font-weight:700}
+  .primary{background:var(--lamp);color:var(--night)}
+  .ghost{background:none;color:var(--mist);box-shadow:inset 0 0 0 1px var(--rule)}
+  .res{display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;border-bottom:1px solid var(--rule);padding:12px 2px;text-align:left}
+  .res:last-child{border-bottom:none}
+  .res img{width:48px;height:48px;border-radius:6px;flex:none;object-fit:cover}
+  .res b{display:block;font-family:var(--mincho);font-weight:700;font-size:16px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res small{display:block;color:var(--haze);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font-size:11px;padding:2px 9px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--rule);color:var(--haze);white-space:nowrap;flex:none}
+  .tag.sync{color:var(--lamp);box-shadow:inset 0 0 0 1px rgba(242,181,68,.4)}
+  #keyArea.hidden{display:none}
+  .linkbtn{background:none;border:none;color:var(--haze);font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:18px}
+  #logBox{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-all;background:var(--night);border-radius:12px;padding:12px;max-height:55vh;overflow-y:auto;color:var(--haze);margin-top:10px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>補助金ナビ</h1>
-    <p>どこで・何をしたいかを入れると、国・都道府県・市町村・商工会の補助金を探して、申請書の下書きまで作ります。</p>
-  </header>
-
-  <div class="notice">
-    結果はAIが作る<b>参考情報</b>です。金額や締切は必ずリンク先の公式ページで確認してください。提出する書類は、ご自身で仕上げてください。
+<header>
+  <div class="logo">Lyric Lens</div>
+  <div class="tools">
+    <label class="langsel" title="訳す言語"><span>訳</span><select id="targetLang" aria-label="訳す言語">
+      <option value="ja">日本語</option>
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+      <option value="zh">中文（简体）</option>
+      <option value="zh-TW">中文（繁體）</option>
+      <option value="es">Español</option>
+      <option value="pt">Português</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+      <option value="nl">Nederlands</option>
+      <option value="sv">Svenska</option>
+      <option value="no">Norsk</option>
+      <option value="da">Dansk</option>
+      <option value="fi">Suomi</option>
+      <option value="pl">Polski</option>
+      <option value="cs">Čeština</option>
+      <option value="hu">Magyar</option>
+      <option value="ro">Română</option>
+      <option value="el">Ελληνικά</option>
+      <option value="ru">Русский</option>
+      <option value="uk">Українська</option>
+      <option value="tr">Türkçe</option>
+      <option value="ar">العربية</option>
+      <option value="he">עברית</option>
+      <option value="fa">فارسی</option>
+      <option value="hi">हिन्दी</option>
+      <option value="bn">বাংলা</option>
+      <option value="ur">اردو</option>
+      <option value="th">ไทย</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="id">Bahasa Indonesia</option>
+      <option value="ms">Bahasa Melayu</option>
+      <option value="tl">Filipino</option>
+      <option value="sw">Kiswahili</option>
+    </select></label>
+    <button class="icon" id="settingsOpen" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </div>
+</header>
 
-  <form id="form" class="card" autocomplete="on">
-    <label for="where">どこで<span class="req">必須</span><small>市町村まで</small></label>
-    <input id="where" name="where" placeholder="例：京都府京田辺市" required maxlength="60">
+<section id="top">
+  <h1 id="hero">聴きたい洋楽を、<br>日本語で。<span>曲名を入れると、歌詞と和訳をまとめて表示します。</span></h1>
+  <div id="finder">
+    <form id="searchForm" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="曲名で探す（例: Perfect）" enterkeyhint="search" autocomplete="off" aria-label="曲名">
+      <button type="button" id="clearQ" aria-label="入力を消す"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      <button type="button" id="listenBtn" aria-label="流れている曲を聴き取る"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+    </form>
+    <div id="results"></div>
+  </div>
+  <div id="listenLabel"></div>
+  <div id="mictip">曲名が分からないときは、マイクで流れている曲を聴き取れます。</div>
+</section>
 
-    <label for="business">どんな事業<span class="req">必須</span></label>
-    <textarea id="business" name="business" placeholder="例：小中学生向けの個別指導塾" required maxlength="400"></textarea>
+<section id="nowPlaying">
+  <div id="title"></div>
+  <div id="artist"></div>
+  <a id="extLink" href="#" target="_blank" rel="noopener" style="display:none">ほかの人の和訳を Google で探す</a>
+  <div id="status"></div>
+  <div id="meter"><i></i></div>
+</section>
 
-    <label for="want">補助金で何をしたい<span class="req">必須</span></label>
-    <textarea id="want" name="want" placeholder="例：教室にタブレット10台と学習アプリを入れて、授業を効率化したい" required maxlength="600"></textarea>
+<main id="stage">
+  <div id="empty"></div>
+  <div id="lyrics"></div>
+</main>
 
-    <div class="row">
-      <div>
-        <label for="budget">使う予定の金額<small>万円</small></label>
-        <input id="budget" name="budget" inputmode="decimal" placeholder="例：60" maxlength="40">
-      </div>
-      <div>
-        <label for="form-type">形態</label>
-        <select id="form-type" name="form">
-          <option value="">選択してください</option>
-          <option>開業前</option>
-          <option>個人事業主</option>
-          <option>法人</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div>
-        <label for="since">開業・設立した時期</label>
-        <input id="since" name="since" placeholder="例：2024年4月" maxlength="40">
-      </div>
-      <div>
-        <label for="employees">従業員数</label>
-        <input id="employees" name="employees" placeholder="例：3人" maxlength="20">
-      </div>
-    </div>
-    <label for="when">いつ実施したい</label>
-    <input id="when" name="when" placeholder="例：2027年4月まで" maxlength="40">
 
-    <button class="primary" id="submit" type="submit">補助金を探して下書きまで作る</button>
-    <p class="muted" style="margin:8px 0 0">検索に1〜3分、下書きにさらに1〜2分かかります。</p>
-  </form>
+<div class="sheet" id="settings"><div class="box">
+  <h2>設定</h2>
+  <div id="serverNote" class="hint" style="display:none">このサイトはサーバー経由で動くので、API キーの入力はいりません。</div>
+  <div id="keyArea">
+  <label for="geminiKey">Gemini API キー（聴き取り・和訳用）</label>
+  <input id="geminiKey" placeholder="AIza..." autocomplete="off">
+  <div class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> で発行できます。キーはこの端末のブラウザにだけ保存されます。</div>
+  <label for="model">Gemini モデル名（空欄なら自動）</label>
+  <input id="model" placeholder="gemini-3.8-flash" autocomplete="off">
+  <label for="auddToken">AudD トークン（あると曲の特定が正確に）</label>
+  <input id="auddToken" placeholder="空欄でも使えます" autocomplete="off">
+  </div>
+  <label for="clipSec">聴き取る長さ</label>
+  <select id="clipSec"><option value="5">5秒（速い）</option><option value="6" selected>6秒</option><option value="8">8秒</option><option value="10">10秒（確実）</option></select>
+  <div class="btns"><button class="ghost" data-close="settings">閉じる</button><button class="primary" id="saveSettings">保存</button></div>
+  <button class="linkbtn" id="logOpen">動作ログを見る（うまく動かないとき）</button>
+</div></div>
 
-  <section id="status" class="card progress hidden" aria-live="polite">
-    <div id="status-head"></div>
-    <ol id="log"></ol>
-  </section>
+<div class="sheet" id="micAsk"><div class="box">
+  <h2>マイクを使います</h2>
+  <div class="hint" style="font-size:14px">流れている曲を数秒だけ聴いて、曲名と今の位置を調べます。録音はその場で調べるのに使うだけで、保存しません。<br>このあとブラウザの確認が出たら「許可」を選んでください。</div>
+  <div id="micDenied" class="hint" style="display:none;color:#E8CF9C;font-size:14px">マイクがブロックされています。アドレスバー左のマークから「権限」→「マイク」を「許可」にして、ページを読み込み直してください。</div>
+  <div class="btns"><button class="ghost" data-close="micAsk">あとで</button><button class="primary" id="micAllow">マイクを許可する</button></div>
+</div></div>
 
-  <section id="error" class="error hidden" role="alert"></section>
-
-  <section id="results" class="hidden">
-    <div class="card summary" id="summary"></div>
-    <div id="cands"></div>
-    <div id="excluded"></div>
-  </section>
-
-  <section id="draft-wrap" class="card hidden">
-    <div class="actions" style="margin:0 0 8px">
-      <button class="ghost" id="copy">コピー</button>
-      <button class="ghost" id="download">Markdownで保存</button>
-    </div>
-    <div id="draft" class="draft"></div>
-  </section>
-
-  <footer>
-    国の補助金は <a href="https://www.jgrants-portal.go.jp/" target="_blank" rel="noopener">Jグランツ</a> の公開APIを利用しています。
-    補助金の申請書類を報酬を得て作成・代理提出することは行政書士の業務です。困ったときは商工会・商工会議所や行政書士に相談してください。
-  </footer>
-</div>
+<div class="sheet" id="logs"><div class="box">
+  <h2>動作ログ</h2>
+  <div class="hint">うまく動かないときは、この画面のスクショを送ってください。</div>
+  <div id="logBox"></div>
+  <div class="btns"><button class="ghost" id="logClear">消去</button><button class="primary" data-close="logs">閉じる</button></div>
+</div></div>
 
 <script>
-// ===== 設定：デプロイした Worker のURL =====
-// ↓↓↓ ここを wrangler deploy で表示された Worker のURLに書き換える（最後に / は付けない）
-const API_BASE = "https://square-mode-47a7.7010uno19.workers.dev";
-const MOCK = new URLSearchParams(location.search).has("mock"); // ?mock で API なしの画面確認
-
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : "");
-let profile = null, lastDraft = "", lastDraftName = "";
-
-// 入力を覚えておく（使えない環境でも動くように）
-const store = {
-  get(){ try { return JSON.parse(localStorage.getItem("hojokin-navi") || "null"); } catch { return null; } },
-  set(v){ try { localStorage.setItem("hojokin-navi", JSON.stringify(v)); } catch {} },
-};
-const saved = store.get();
-if (saved) for (const [k, v] of Object.entries(saved)) { const el = document.querySelector(`[name="${k}"]`); if (el) el.value = v; }
-
-$("form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  profile = Object.fromEntries(new FormData(e.target).entries());
-  store.set(profile);
-  hide("error"); hide("results"); hide("draft-wrap");
-  $("cands").innerHTML = ""; $("excluded").innerHTML = "";
-  setBusy(true);
-  try {
-    startStatus("補助金を探しています");
-    const data = await call("/api/search", { profile });
-    renderResults(data);
-    const top = (data.candidates || [])[0];
-    if (top) await makeDraft(top);          // 一番おすすめの下書きまで一括で作る
-    else endStatus("条件に合う補助金は見つかりませんでした");
-  } catch (err) {
-    showError(err.message);
-  } finally {
-    setBusy(false);
+// ===== ここに Cloudflare Worker の URL を入れると、使う人は API キー不要になります =====
+const WORKER_URL = 'https://black-credit-69e2.7010uno19.workers.dev';   // 例: 'https://lyric-lens.xxxx.workers.dev'
+// =====================================================================================
+(() => {
+  const $ = s => document.querySelector(s);
+  const SERVER = WORKER_URL.replace(/\/$/, '');
+  const store = {
+    get(k, d=''){ try { return localStorage.getItem('ll_'+k) ?? d; } catch { return d; } },
+    set(k, v){ try { localStorage.setItem('ll_'+k, v); } catch {} },
+  };
+  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];  // 2.5 系は新規ユーザーに提供終了
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // タイムアウト付き fetch（応答がないまま固まらないように）
+  async function fetchT(url, opt = {}, ms = 45000){
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+    try { return await fetch(url, { ...opt, signal: ac.signal }); }
+    catch (e) { if (e.name === 'AbortError') throw new Error('応答がありませんでした（タイムアウト）'); throw e; }
+    finally { clearTimeout(t); }
   }
-});
 
-async function makeDraft(cand) {
-  hide("error");
-  setBusy(true);
-  startStatus(`「${cand.name}」の下書きを作っています`);
-  try {
-    const { markdown } = await call("/api/draft", { profile, candidate: cand });
-    lastDraft = markdown; lastDraftName = cand.name;
-    $("draft").innerHTML = md(markdown);
-    show("draft-wrap");
-    endStatus("下書きができました");
-    $("draft-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (err) {
-    showError(err.message);
-  } finally {
-    setBusy(false);
+  // ---------- log ----------
+  const logLines = [];
+  function log(...a){
+    const t = new Date().toTimeString().slice(0,8);
+    const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
+    logLines.push(`${t} ${s}`); if (logLines.length > 200) logLines.shift();
+    console.log('[LL]', s);
+    if ($('#logs').classList.contains('open')) $('#logBox').textContent = logLines.join('\n');
   }
-}
+  window.addEventListener('error', e => log('JSエラー:', e.message));
+  window.addEventListener('unhandledrejection', e => log('JSエラー:', String(e.reason)));
 
-// ===== API（NDJSON で進捗を受け取る） =====
-async function call(path, payload) {
-  if (MOCK) return mock(path);
-  const res = await fetch(API_BASE + path, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-  });
-  if (!res.ok || !res.body) {
-    let msg = `通信エラー（${res.status}）`;
-    try { msg = (await res.json()).error || msg; } catch {}
-    throw new Error(msg);
+  // ---------- state ----------
+  let lines = [], synced = false, hereIdx = -1;
+  let busy = false, currentKey = '', wakeLock = null, audioCtx = null;
+
+  const status = t => $('#status').textContent = t || '';
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const openSheet = id => $('#'+id).classList.add('open');
+  const closeSheet = id => $('#'+id).classList.remove('open');
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('open'); }));
+
+  // ---------- settings ----------
+  function loadSettings(){
+    $('#geminiKey').value = store.get('gemini');
+    $('#model').value = store.get('model');
+    $('#auddToken').value = store.get('audd');
+    $('#clipSec').value = store.get('clip2','6');
   }
-  const reader = res.body.getReader();
-  const dec = new TextDecoder();
-  let buf = "", result = null;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let i;
-    while ((i = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-      if (!line) continue;
-      let ev; try { ev = JSON.parse(line); } catch { continue; }
-      if (ev.type === "progress") log(ev.message);
-      else if (ev.type === "result") result = ev.data;
-      else if (ev.type === "error") throw new Error(ev.message);
+  $('#settingsOpen').onclick = () => { loadSettings(); openSheet('settings'); };
+  $('#saveSettings').onclick = () => {
+    store.set('gemini', $('#geminiKey').value.trim());
+    store.set('model', $('#model').value.trim());
+    store.set('audd', $('#auddToken').value.trim());
+    store.set('clip2', $('#clipSec').value);
+    closeSheet('settings'); status('設定を保存しました');
+    log('設定保存: gemini=' + (store.get('gemini') ? 'あり' : 'なし') + ' audd=' + (store.get('audd') ? 'あり' : 'なし'));
+  };
+  $('#logOpen').onclick = () => { closeSheet('settings'); $('#logBox').textContent = logLines.join('\n') || '（まだログはありません）'; openSheet('logs'); };
+  $('#logClear').onclick = () => { logLines.length = 0; $('#logBox').textContent = ''; };
+
+  // ---------- recording: 生の音声を 16kHz WAV にする ----------
+  async function recordClip(sec){
+    unlockAudio();
+    if (audioCtx.state === 'suspended') await Promise.race([audioCtx.resume(), sleep(1500)]);
+    log('音声エンジン: ' + audioCtx.state);
+    if (audioCtx.state !== 'running') throw new Error('音声の準備ができませんでした。もう一度「聴き取る」を押してください');
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    const src = audioCtx.createMediaStreamSource(stream);
+    const proc = audioCtx.createScriptProcessor(4096, 1, 1);
+    const mute = audioCtx.createGain(); mute.gain.value = 0;
+    const bufs = []; let peak = 0, sumSq = 0, n = 0;
+    const lb = $('#listenBtn');
+    let startWall = null;
+    proc.onaudioprocess = e => {
+      if (startWall === null) startWall = performance.now() - (e.inputBuffer.duration*1000);
+      const d = e.inputBuffer.getChannelData(0);
+      bufs.push(new Float32Array(d));
+      let lvl = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > lvl) lvl = v; sumSq += d[i]*d[i]; }
+      n += d.length; peak = Math.max(peak, lvl);
+      lb.style.setProperty('--lvl', Math.min(1, lvl*2.5).toFixed(3));
+    };
+    src.connect(proc); proc.connect(mute); mute.connect(audioCtx.destination);
+    await new Promise(r => setTimeout(r, sec*1000));
+    proc.disconnect(); src.disconnect(); mute.disconnect();
+    stream.getTracks().forEach(t => t.stop());
+    lb.style.setProperty('--lvl', 0);
+    const rms = Math.sqrt(sumSq / Math.max(1,n));
+    log(`録音: ${sec}秒 / 元${audioCtx.sampleRate}Hz / 最大音量 ${peak.toFixed(3)} / 平均 ${rms.toFixed(4)}`);
+    const wav = toWav(bufs, audioCtx.sampleRate, 16000);                                   // AI 用（軽い）
+    const wavHQ = toWav(bufs, audioCtx.sampleRate, Math.min(audioCtx.sampleRate, 44100));  // 指紋照合用（高音質）
+    return { wav, wavHQ, startWall: startWall ?? performance.now() - sec*1000, peak };
+  }
+  function toWav(bufs, rate, outRate){
+    const total = bufs.reduce((a,b) => a + b.length, 0);
+    const all = new Float32Array(total); let o = 0; for (const b of bufs) { all.set(b, o); o += b.length; }
+    const ratio = rate / outRate, outLen = Math.floor(total / ratio), pcm = new Int16Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const s = Math.floor(i*ratio), e = Math.min(total, Math.floor((i+1)*ratio)); let acc = 0;
+      for (let j = s; j < e; j++) acc += all[j];
+      const v = Math.max(-1, Math.min(1, acc / Math.max(1, e-s)));
+      pcm[i] = v < 0 ? v*0x8000 : v*0x7fff;
+    }
+    const buf = new ArrayBuffer(44 + pcm.length*2), dv = new DataView(buf);
+    const w = (p, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(p+i, s.charCodeAt(i)); };
+    w(0,'RIFF'); dv.setUint32(4, 36 + pcm.length*2, true); w(8,'WAVE'); w(12,'fmt ');
+    dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,outRate,true);
+    dv.setUint32(28,outRate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40, pcm.length*2, true);
+    new Int16Array(buf, 44).set(pcm);
+    return new Blob([buf], { type:'audio/wav' });
+  }
+  // ボタンを押した瞬間（await より前）に呼ぶ。そうしないとブラウザが音声を止めたままにする
+  function unlockAudio(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  const blobToB64 = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(b); });
+
+  // ---------- Gemini ----------
+  const hasAI = () => !!(SERVER || store.get('gemini'));
+  async function gemini(parts, json = true, prefer = null, extra = {}){
+    const key = store.get('gemini');
+    if (!SERVER && !key) throw new Error('「設定」で Gemini の API キーを入れてください');
+    const list = [...(store.get('model') ? [store.get('model')] : []), ...(prefer || []), ...MODELS];
+    let lastErr, lastStatus;
+    const body = { contents:[{ role:'user', parts }], generationConfig: json ? { responseMimeType:'application/json' } : {}, ...extra };
+    for (const model of [...new Set(list)]) {
+      // 混雑（503/429/500）のときは少し待って同じモデルでもう1回、だめなら次のモデルへ
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let res, j;
+        try {
+          res = SERVER
+            ? await fetchT(SERVER + '/gemini?model=' + encodeURIComponent(model), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
+            : await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+                method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+          j = await res.json().catch(() => ({}));
+        } catch (e) { lastErr = e.message; log(`Gemini(${model}) 通信失敗: ${e.message}`); break; }
+        if (res.ok) {
+          const text = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          log(`Gemini(${model}) OK`);
+          return text;
+        }
+        lastErr = j.error?.message || ('HTTP ' + res.status); lastStatus = res.status;
+        log(`Gemini(${model}) 失敗 ${res.status}: ${lastErr}`);
+        if (res.status === 401 || res.status === 403) throw new Error('Gemini のキーが正しくありません（Cloudflare の GEMINI_KEY を確認）: ' + lastErr);
+        // 429 は回数の上限なので待っても無駄。混雑（500/503）のときだけ再試行
+        if ([500, 503].includes(res.status) && attempt === 0) { status('AI が混雑中…再試行しています'); await sleep(2000); continue; }
+        break;
+      }
+    }
+    throw new Error(lastStatus === 429 ? 'AI の無料の利用回数の上限に達しました。しばらく（または明日まで）待つ必要があります'
+      : lastStatus === 503 ? 'AI が混雑しています。少し待ってからもう一度試してください' : 'Gemini エラー: ' + lastErr);
+  }
+  function parseJSON(text){
+    const t = text.trim().replace(/^```(?:json)?/,'').replace(/```$/,'');
+    try { return JSON.parse(t); } catch {}
+    const s = t.search(/[\[{]/), e = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+    return JSON.parse(t.slice(s, e+1));
+  }
+
+  async function geminiListen(wav){
+    const b64 = await blobToB64(wav);
+    const prompt = `これは今スピーカーから流れている曲を録音したクリップです。
+1. 歌われている歌詞を、歌われている言語のまま（英語・スペイン語・日本語・韓国語など何語でも、翻訳せずにその言語の文字で）聞こえたとおり正確に書き起こしてください（推測で補わない）。フレーズごとに「クリップ内で歌い始めた秒数」を付ける。
+2. その歌詞が含まれていそうな曲の候補を、あなたの知識から最大3つ挙げてください（有名な曲を優先）。思い当たらなければ空の配列。
+次の JSON だけを返してください:
+{"segments":[{"start":0.0,"text":""}],"candidates":[{"artist":"","title":""}]}`;
+    const text = await gemini([{ inline_data:{ mime_type:'audio/wav', data:b64 } }, { text: prompt }], true, ['gemini-3.5-flash-lite']);
+    const r = parseJSON(text);
+    log('Gemini 聴き取り:', r);
+    return r;
+  }
+
+  // 聞き取った歌詞から、AI の知識で曲の候補を挙げる（Google 検索なし・軽い）
+  async function candidatesFromLyrics(heard){
+    const prompt = `次は、今流れている曲から聞き取った歌詞の一部です（言語は何語の場合もあり、聞き間違いを含むことがあります）。
+この歌詞が含まれている曲の候補を、可能性の高い順に最大3つ挙げてください。有名な曲を優先。
+JSON {"candidates":[{"artist":"","title":""}]} だけを返してください。
+
+聞き取った歌詞:
+${heard}`;
+    const r = parseJSON(await gemini([{ text: prompt }], true, ['gemini-3.8-flash']));
+    log('歌詞からの候補:', r.candidates || []);
+    return r.candidates || [];
+  }
+
+  // 聞き取った歌詞を Google 検索して曲を特定（AI の当てずっぽうより正確）
+  async function identifyByLyrics(heard){
+    const prompt = `次は、今流れている曲から聞き取った歌詞の一部です（言語は何語の場合もあり、聞き間違いを含むことがあります）。
+Google 検索で歌詞を調べて、この歌詞の曲を特定してください。
+答えは次の2行だけ。特定できなければ「UNKNOWN」とだけ書く。
+ARTIST: アーティスト名
+TITLE: 曲名
+
+聞き取った歌詞:
+${heard}`;
+    const text = await gemini([{ text: prompt }], false, ['gemini-3.8-flash'], { tools: [{ google_search: {} }] });
+    const artist = (text.match(/ARTIST:\s*(.+)/i) || [])[1]?.trim();
+    const title = (text.match(/TITLE:\s*(.+)/i) || [])[1]?.trim();
+    log('歌詞から検索で特定:', artist && title ? `${artist} - ${title}` : 'UNKNOWN');
+    return artist && title ? { artist: artist.replace(/\*+/g,''), title: title.replace(/\*+/g,'') } : null;
+  }
+
+  // ---------- AudD（任意） ----------
+  async function audd(wav){
+    const token = store.get('audd');
+    if (!SERVER && !token) return null;
+    try {
+      const fd = new FormData(); if (!SERVER) fd.append('api_token', token); fd.append('file', wav, 'clip.wav');
+      const res = await fetchT(SERVER ? SERVER + '/audd' : 'https://api.audd.io/', { method:'POST', body: fd }, 10000);
+      const j = await res.json();
+      log(`AudD(${res.status}, ${(wav.size/1024).toFixed(0)}KB):`, j.status === 'success' ? (j.result ? `${j.result.artist} - ${j.result.title} @${j.result.timecode}` : '該当なし') : j.error || j);
+      if (j.status !== 'success' && /limit/i.test(j.error?.error_message || '')) status('AudD の利用回数の上限です（トークンが "test" のままか、無料分を使い切った可能性）');
+      return j.status === 'success' ? j.result : null;
+    } catch (e) { log('AudD 通信失敗:', e.message); return null; }
+  }
+
+  // ---------- 歌詞（LRCLIB） ----------
+  function parseLRC(lrc){
+    const out = [];
+    for (const raw of lrc.split('\n')) {
+      const tags = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+      if (!tags.length) continue;
+      const text = raw.replace(/\[[^\]]*\]/g, '').trim();
+      for (const m of tags) out.push({ t: +m[1]*60 + +m[2], en: text, ja: null });
+    }
+    return out.sort((a,b) => a.t - b.t);
+  }
+  const cleanTitle = s => s.replace(/\s*[\(\[].*?(feat|ft\.|remaster|version|edit|live|mix).*?[\)\]]/ig,'').replace(/\s+-\s+.*(remaster|version|edit|live|mix).*$/i,'').trim();
+  // 歌詞を探す。別の曲の歌詞を出さないよう、曲名・アーティスト・曲の長さが合うものだけを採用する
+  const norm = x => (x || '').normalize('NFKC').toLowerCase().replace(/[’'"]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  function lyricScore(d, artist, title, duration){
+    const t1 = norm(cleanTitle(d.trackName)), t2 = norm(cleanTitle(title));
+    const titleOk = t1 === t2 || (t2.length >= 4 && (t1.includes(t2) || t2.includes(t1)));
+    const a1 = norm(d.artistName), a2 = norm(artist);
+    const artistOk = !!a2 && (a1 === a2 || a1.includes(a2) || a2.includes(a1) || similarity(a1, a2) >= 0.5);
+    const durOk = !!(duration && d.duration) && Math.abs(d.duration - duration) <= 5;
+    if (!titleOk || !(artistOk || durOk)) return 0;
+    return 1 + (artistOk ? 1 : 0) + (durOk ? 1 : 0) + (d.syncedLyrics ? 0.5 : 0);
+  }
+  async function fetchLyrics(artist, title, duration){
+    const tries = [[artist, title], [artist, cleanTitle(title)]];
+    for (const [a, t] of tries) {
+      try {
+        const qs = { artist_name:a, track_name:t }; if (duration) qs.duration = Math.round(duration);
+        const r = await fetchT('https://lrclib.net/api/get?' + new URLSearchParams(qs));
+        if (r.ok) { const d = await r.json(); if ((d.syncedLyrics || d.plainLyrics) && lyricScore(d, artist, title, duration)) return pack(d); }
+      } catch (e) { log('LRCLIB get 失敗:', e.message); }
+    }
+    let best = null, bestS = 0;
+    for (const q of [`${artist} ${cleanTitle(title)}`, cleanTitle(title)]) {
+      try {
+        const r = await fetchT('https://lrclib.net/api/search?' + new URLSearchParams({ q }));
+        const list = r.ok ? await r.json() : [];
+        for (const d of list) {
+          if (!d.syncedLyrics && !d.plainLyrics) continue;
+          const sc = lyricScore(d, artist, title, duration);
+          if (sc > bestS) { bestS = sc; best = d; }
+        }
+        if (bestS >= 2) break;
+      } catch (e) { log('LRCLIB search 失敗:', e.message); }
+    }
+    if (best) { log(`LRCLIB 採用: ${best.artistName} - ${best.trackName}（一致度 ${bestS}）`); return pack(best); }
+    log(`LRCLIB: 「${artist} - ${title}」に合う歌詞なし`);
+    return null;
+  }
+  function pack(d){
+    if (d.syncedLyrics) return { synced:true, lines: parseLRC(d.syncedLyrics), duration: d.duration };
+    return { synced:false, lines: d.plainLyrics.split('\n').map(s => ({ t:0, en:s.trim(), ja:null })), duration: d.duration };
+  }
+
+  // ---------- 聞こえた歌詞から曲の再生位置を推定 ----------
+  // 照合用の単語分け。アクセント付き文字（ñ, é）やハングルにも対応。
+  // 日本語・中国語は単語の間に空白がないので、1文字ずつに分ける
+  const words = s => {
+    const t = (s || '').normalize('NFKC').toLowerCase().replace(/[’']/g, '');
+    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(t)) return [...t.replace(/[^\p{L}\p{N}]/gu, '')];
+    return t.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  };
+  function similarity(a, b){
+    const A = words(a), B = words(b);
+    if (!A.length || !B.length) return 0;
+    const setB = new Map(); B.forEach(w => setB.set(w, (setB.get(w)||0)+1));
+    let hit = 0; A.forEach(w => { const c = setB.get(w); if (c) { hit++; setB.set(w, c-1); } });
+    const bg = x => new Set(x.slice(1).map((w,i) => x[i]+' '+w));
+    const ba = bg(A), bb = bg(B); let bh = 0; ba.forEach(x => bb.has(x) && bh++);
+    return (hit / Math.max(A.length, B.length)) * 0.6 + (ba.size ? bh / Math.max(ba.size, bb.size) : 0) * 0.4;
+  }
+  function estimatePosition(segments){
+    if (!synced || !segments?.length) return null;
+    const cands = [];
+    for (const seg of segments) {
+      if (words(seg.text).length < 2) continue;
+      let best = -1, bestS = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const sc = Math.max(similarity(seg.text, lines[i].en), similarity(seg.text, lines[i].en + ' ' + (lines[i+1]?.en || '')) * 0.9);
+        if (sc > bestS) { bestS = sc; best = i; }
+      }
+      if (best >= 0 && bestS >= 0.35) cands.push({ pos: lines[best].t - (+seg.start || 0), score: bestS, line: lines[best].en });
+    }
+    log('位置合わせ候補:', cands.map(c => `${c.pos.toFixed(1)}s (${c.score.toFixed(2)})`).join(', ') || 'なし');
+    if (!cands.length) return null;
+    // 一番多くの候補が集まる位置（±4秒）を選ぶ
+    let bestPos = null, bestVote = -1;
+    for (const c of cands) {
+      const near = cands.filter(d => Math.abs(d.pos - c.pos) < 4);
+      const vote = near.reduce((a,d) => a + d.score, 0);
+      if (vote > bestVote) { bestVote = vote; bestPos = near.map(d => d.pos).sort((x,y) => x-y)[Math.floor(near.length/2)]; }
+    }
+    return Math.max(0, bestPos);
+  }
+
+  // ---------- 翻訳（訳す言語は画面上の切り替えで選ぶ） ----------
+  // 訳せる言語（元の歌詞は何語でも OK）
+  const LANGS = {
+    'ja': { name:'日本語', short:'日本語', extQ:'和訳' },
+    'en': { name:'英語（English）', short:'英語', extQ:'lyrics English translation' },
+    'ko': { name:'韓国語（한국어）', short:'韓国語', extQ:'lyrics Korean translation' },
+    'zh': { name:'中国語・簡体字（中文）', short:'中国語（簡体字）', extQ:'lyrics Simplified Chinese translation' },
+    'zh-TW': { name:'中国語・繁体字（中文）', short:'中国語（繁体字）', extQ:'lyrics Traditional Chinese translation' },
+    'es': { name:'スペイン語（Español）', short:'スペイン語', extQ:'lyrics Spanish translation' },
+    'pt': { name:'ポルトガル語（Português）', short:'ポルトガル語', extQ:'lyrics Portuguese translation' },
+    'fr': { name:'フランス語（Français）', short:'フランス語', extQ:'lyrics French translation' },
+    'de': { name:'ドイツ語（Deutsch）', short:'ドイツ語', extQ:'lyrics German translation' },
+    'it': { name:'イタリア語（Italiano）', short:'イタリア語', extQ:'lyrics Italian translation' },
+    'nl': { name:'オランダ語（Nederlands）', short:'オランダ語', extQ:'lyrics Dutch translation' },
+    'sv': { name:'スウェーデン語（Svenska）', short:'スウェーデン語', extQ:'lyrics Swedish translation' },
+    'no': { name:'ノルウェー語（Norsk）', short:'ノルウェー語', extQ:'lyrics Norwegian translation' },
+    'da': { name:'デンマーク語（Dansk）', short:'デンマーク語', extQ:'lyrics Danish translation' },
+    'fi': { name:'フィンランド語（Suomi）', short:'フィンランド語', extQ:'lyrics Finnish translation' },
+    'pl': { name:'ポーランド語（Polski）', short:'ポーランド語', extQ:'lyrics Polish translation' },
+    'cs': { name:'チェコ語（Čeština）', short:'チェコ語', extQ:'lyrics Czech translation' },
+    'hu': { name:'ハンガリー語（Magyar）', short:'ハンガリー語', extQ:'lyrics Hungarian translation' },
+    'ro': { name:'ルーマニア語（Română）', short:'ルーマニア語', extQ:'lyrics Romanian translation' },
+    'el': { name:'ギリシャ語（Ελληνικά）', short:'ギリシャ語', extQ:'lyrics Greek translation' },
+    'ru': { name:'ロシア語（Русский）', short:'ロシア語', extQ:'lyrics Russian translation' },
+    'uk': { name:'ウクライナ語（Українська）', short:'ウクライナ語', extQ:'lyrics Ukrainian translation' },
+    'tr': { name:'トルコ語（Türkçe）', short:'トルコ語', extQ:'lyrics Turkish translation' },
+    'ar': { name:'アラビア語（العربية）', short:'アラビア語', extQ:'lyrics Arabic translation' },
+    'he': { name:'ヘブライ語（עברית）', short:'ヘブライ語', extQ:'lyrics Hebrew translation' },
+    'fa': { name:'ペルシャ語（فارسی）', short:'ペルシャ語', extQ:'lyrics Persian translation' },
+    'hi': { name:'ヒンディー語（हिन्दी）', short:'ヒンディー語', extQ:'lyrics Hindi translation' },
+    'bn': { name:'ベンガル語（বাংলা）', short:'ベンガル語', extQ:'lyrics Bengali translation' },
+    'ur': { name:'ウルドゥー語（اردو）', short:'ウルドゥー語', extQ:'lyrics Urdu translation' },
+    'th': { name:'タイ語（ไทย）', short:'タイ語', extQ:'lyrics Thai translation' },
+    'vi': { name:'ベトナム語（Tiếng Việt）', short:'ベトナム語', extQ:'lyrics Vietnamese translation' },
+    'id': { name:'インドネシア語（Bahasa Indonesia）', short:'インドネシア語', extQ:'lyrics Indonesian translation' },
+    'ms': { name:'マレー語（Bahasa Melayu）', short:'マレー語', extQ:'lyrics Malay translation' },
+    'tl': { name:'フィリピン語（Filipino）', short:'フィリピン語', extQ:'lyrics Filipino translation' },
+    'sw': { name:'スワヒリ語（Kiswahili）', short:'スワヒリ語', extQ:'lyrics Swahili translation' },
+  };
+  function setExtLink(artist, title){
+    const tl = target();
+    $('#extLink').href = 'https://www.google.com/search?q=' + encodeURIComponent(`${artist} ${title} ${LANGS[tl].extQ}`);
+    $('#extLink').textContent = `ほかの人の${tl === 'ja' ? '和訳' : LANGS[tl].short + '訳'}を Google で探す`;
+  }
+  const target = () => LANGS[store.get('target','ja')] ? store.get('target','ja') : 'ja';
+  async function translateLines(artist, title){
+    const tl = target();
+    const cacheKey = 'tr_' + (tl === 'ja' ? '' : tl + '_') + (artist + '|' + title).toLowerCase();
+    const uniq = [...new Set(lines.map(l => l.en).filter(Boolean))];
+    let map = null;
+    try { map = JSON.parse(store.get(cacheKey, 'null')); } catch {}
+    if (!map) {
+      const prompt = `「${artist} - ${title}」の歌詞を、行ごとに自然な${LANGS[tl].name}に訳してください。
+- 歌詞の元の言語は何語でもかまいません（英語・スペイン語・日本語・韓国語など）
+- 直訳でなく、意味と雰囲気が伝わる歌詞らしい${LANGS[tl].name}で。スラングや比喩は意訳
+- 元の行がすでに${LANGS[tl].name}なら、その行はそのまま返す
+- 出力は入力と同じ ${uniq.length} 個の文字列からなる JSON 配列だけ
+
+入力:
+${JSON.stringify(uniq)}`;
+      const arr = parseJSON(await gemini([{ text: prompt }]));
+      map = {}; uniq.forEach((s, i) => map[s] = (arr[i] ?? '').toString());
+      store.set(cacheKey, JSON.stringify(map));
+    }
+    lines.forEach(l => l.ja = l.en ? (map[l.en] ?? '') : '');
+  }
+
+  // ---------- 表示 ----------
+  function render(){
+    $('#empty').style.display = lines.length ? 'none' : 'flex';
+    const box = $('#lyrics'); box.className = synced ? '' : 'plain';
+    box.innerHTML = lines.map((l, i) => {
+      const gap = !l.en;
+      const ja = gap ? '♪' : (l.ja === null ? '<span class="pending">翻訳中…</span>' : esc(l.ja));
+      return `<div class="ln${gap?' gap':''}${i===hereIdx?' here':''}"><div class="ja" dir="auto">${ja}</div>${gap?'':`<div class="en">${esc(l.en)}</div>`}</div>`;
+    }).join('');
+  }
+  async function keepAwake(){ try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lines.length) keepAwake(); });
+
+  async function loadLyrics(artist, title){
+    const key = (artist + '|' + cleanTitle(title)).toLowerCase();
+    $('#title').textContent = title; $('#artist').textContent = artist;
+    if (key === currentKey && lines.length) return true;
+    status('歌詞を探しています…');
+    const ly = await fetchLyrics(artist, title);
+    if (!ly || !ly.lines.length) { log('歌詞が見つからない:', artist, title); return false; }
+    return showLyrics(ly, artist, title, key);
+  }
+  function showLyrics(ly, artist, title, key){
+    $('#title').textContent = title; $('#artist').textContent = artist;
+    currentKey = key; lines = ly.lines; synced = ly.synced; hereIdx = -1;
+    document.body.classList.add('has-song');
+    setExtLink(artist, title);
+    $('#extLink').style.display = 'inline-block';
+    render(); keepAwake(); $('#stage').scrollTop = 0;
+    log(`歌詞取得: ${lines.length}行 / タイミング${synced ? 'あり' : 'なし'}`);
+    if (hasAI()) {
+      const run = (n) => translateLines(artist, title).then(() => { if (currentKey === key) { render(); status(''); } }).catch(e => {
+        log('和訳失敗:', e.message);
+        if (currentKey !== key) return;
+        if (n < 2) { status('和訳を再試行しています…'); setTimeout(() => run(n + 1), 4000 * (n + 1)); return; }
+        lines.forEach(l => { if (l.ja === null) l.ja = ''; }); render(); status(e.message + '（もう一度曲を選ぶと再試行します）');
+      });
+      run(0);
+    } else {
+      lines.forEach(l => l.ja = ''); render();
+      status('訳を出すには「設定」で Gemini のキーを入れてください（原文のまま表示中）');
+    }
+    return true;
+  }
+
+  // ---------- メイン ----------
+  // ---------- マイク許可 ----------
+  async function micState(){
+    try { return (await navigator.permissions.query({ name:'microphone' })).state; } catch { return 'unknown'; }
+  }
+  async function askMic(){
+    const st = await micState();
+    $('#micDenied').style.display = st === 'denied' ? 'block' : 'none';
+    $('#micAllow').style.display = st === 'denied' ? 'none' : '';
+    openSheet('micAsk');
+  }
+  $('#micAllow').onclick = async () => {
+    unlockAudio();
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio:true });
+      s.getTracks().forEach(t => t.stop());
+      store.set('micok', '1'); closeSheet('micAsk'); log('マイク許可 OK');
+      listen();
+    } catch (e) {
+      log('マイク許可 NG:', e.name);
+      $('#micDenied').style.display = 'block'; $('#micAllow').style.display = 'none';
+    }
+  };
+
+  async function listen(){
+    if (busy) return;
+    const st = await micState();
+    if (st === 'denied' || (st !== 'granted' && !store.get('micok')) || !navigator.mediaDevices) {
+      if (!navigator.mediaDevices) { status('このブラウザではマイクが使えません（https で開いているか確認）'); return; }
+      return askMic();
+    }
+    busy = true;
+    const btn = $('#listenBtn'); btn.disabled = true;
+    try {
+      if (!hasAI()) { loadSettings(); openSheet('settings'); throw new Error('曲を聴き取るには、設定で Gemini の API キーが必要です（曲名検索はキーなしで使えます）'); }
+      const sec = +store.get('clip2','6');
+      setListen(`聴いています…（${sec}秒）`, 'on'); status('');
+      const { wav, wavHQ, startWall, peak } = await recordClip(sec);
+      if (peak < 0.01) throw new Error('ほとんど音が拾えていません。音量を上げるか、スピーカーを近づけてください');
+      setListen('曲を探しています…', 'busy'); status('');
+
+      // まず AudD（音の指紋で照合・1〜2秒）。見つからなければ Gemini で歌詞を聴き取って推定
+      const t0 = performance.now();
+      const ad = await audd(wavHQ);
+      let gm = null;
+      if (!ad?.title) {
+        setListen('歌詞を聴き取っています…', 'busy');
+        gm = await geminiListen(wav).catch(e => { log(e.message); return { error: e.message }; });
+      }
+      log(`判別にかかった時間: ${((performance.now() - t0)/1000).toFixed(1)}秒`);
+      let artist = ad?.artist, title = ad?.title, ly = null;
+      const heardSegs = (gm?.segments || []).filter(x => words(x.text).length >= 2);
+      const heard = heardSegs.map(x => x.text).join(' / ');
+      // 聞き取った歌詞が、その曲の歌詞にどれだけ入っているか（0〜1）
+      const matchScore = lyr => {
+        let best = 0;
+        for (const seg of heardSegs) for (let i = 0; i < lyr.lines.length; i++)
+          best = Math.max(best, similarity(seg.text, lyr.lines[i].en), similarity(seg.text, lyr.lines[i].en + ' ' + (lyr.lines[i+1]?.en || '')));
+        return best;
+      };
+      // 候補を1つずつ歌詞データと突き合わせ、本当に一致した曲だけ採用する
+      const tryCandidates = async (cands, label) => {
+        for (const c of cands) {
+          if (!c?.title) continue;
+          const l = await fetchLyrics(c.artist || '', c.title);
+          if (!l?.lines.length) { log(`${label}: ${c.artist} - ${c.title} → 歌詞なし`); continue; }
+          const sc = matchScore(l);
+          log(`${label}: ${c.artist} - ${c.title} → 一致度 ${sc.toFixed(2)}`);
+          if (sc >= 0.35) return { artist: c.artist, title: c.title, ly: l };
+        }
+        return null;
+      };
+
+      if (title) {
+        status('歌詞を探しています…');
+        ly = await fetchLyrics(artist, title);
+        if (!ly?.lines.length) throw new Error(`「${artist} - ${title}」の歌詞が見つかりませんでした`);
+      } else if (heardSegs.length) {
+        setListen('歌詞から曲を照合しています…', 'busy');
+        // ① AI が挙げた候補を照合（追加の AI 呼び出しなし）
+        let hit = await tryCandidates(gm.candidates || [], '候補');
+        // ② 聞き取った歌詞だけを AI に見せて候補を挙げさせ、照合
+        if (!hit && words(heard).length >= 4) {
+          const c2 = await candidatesFromLyrics(heard).catch(e => { log('候補出し失敗:', e.message); return []; });
+          hit = await tryCandidates(c2, '歌詞から');
+        }
+        // ③ それでもだめなら Google 検索で探す（AI の回数に余裕があるときだけ動く）
+        if (!hit && words(heard).length >= 4) {
+          const g = await identifyByLyrics(heard).catch(e => { log('検索での特定失敗:', e.message); return null; });
+          if (g) hit = await tryCandidates([g], '検索');
+        }
+        if (hit) ({ artist, title, ly } = hit);
+      }
+      if (!ly) {
+        if (gm?.error) throw new Error(gm.error);
+        throw new Error(heard ? `曲を特定できませんでした（聞こえた歌詞: "${heard.slice(0,60)}"）。「曲名で検索」も使えます` : '歌声が聞き取れませんでした。歌っている部分で試してください');
+      }
+      showLyrics(ly, artist, title, (artist + '|' + cleanTitle(title)).toLowerCase());
+
+      // 再生位置を決める：AudD の timecode → 聞こえた歌詞と照合
+      let pos = null, how = '';
+      if (ad?.timecode && (ad.title || '').toLowerCase().includes(cleanTitle(title).toLowerCase().slice(0,8))) {
+        pos = ad.timecode.split(':').map(Number).reduce((a,v) => a*60+v, 0); how = 'AudD';
+      }
+      const est = estimatePosition(gm?.segments);
+      if (est !== null && (pos === null || Math.abs(est - pos) > 8)) { pos = est; how = '歌詞照合'; }
+      // 「今このあたり」に一度だけスクロール（その後は自由にスクロール）
+      if (synced && pos !== null) {
+        const now = pos + (performance.now() - startWall)/1000;
+        let idx = 0; lines.forEach((l, i) => { if (l.t <= now && l.en) idx = i; });
+        hereIdx = idx; render();
+        const el = $('#lyrics').children[idx];
+        if (el) { $('#stage').scrollTo({ top: Math.max(0, el.offsetTop - 80), behavior:'smooth' }); }
+        log(`今このあたり: ${now.toFixed(0)}秒付近（${how}）`);
+      }
+      status('');
+    } catch (e) {
+      log('エラー:', e.name, e.message);
+      if (e.name === 'NotAllowedError') { store.set('micok', ''); status('マイクが許可されていません'); setTimeout(askMic, 0); }
+      else if (e instanceof TypeError && /fetch/i.test(e.message)) status('通信に失敗しました。ネット接続を確認してください');
+      else status(e.message);
+    } finally {
+      busy = false; btn.disabled = false;
+      setListen('', '');
+      $('#meter').style.display = 'none';
     }
   }
-  if (!result) throw new Error("途中で接続が切れました。もう一度試してください。");
-  return result;
-}
+  function setListen(text, state){
+    $('#listenLabel').textContent = text;
+    const b = $('#listenBtn'); b.classList.toggle('on', state === 'on'); b.classList.toggle('busy', state === 'busy');
+  }
+  $('#listenBtn').onclick = () => { unlockAudio(); listen(); };
 
-// ===== 表示 =====
-function renderResults(d) {
-  const asm = (d.assumptions || []).map((a) => `<li>${esc(a)}</li>`).join("");
-  const qs = (d.questions || []).map((a) => `<li>${esc(a)}</li>`).join("");
-  $("summary").innerHTML = `
-    <b>結論</b><p style="margin:4px 0 8px">${esc(d.summary)}</p>
-    ${asm ? `<details><summary class="muted">前提にしたこと</summary><ul class="muted">${asm}</ul></details>` : ""}
-    ${qs ? `<details><summary class="muted">分かると精度が上がること</summary><ul class="muted">${qs}</ul></details>` : ""}`;
 
-  $("cands").innerHTML = (d.candidates || []).map((c, i) => candCard(c, i)).join("");
-  (d.candidates || []).forEach((c, i) => {
-    $(`draft-${i}`).addEventListener("click", () => makeDraft(c));
+  // ---------- 曲名検索（曲名だけでOK） ----------
+  async function lrcSearch(q){
+    const r = await fetchT('https://lrclib.net/api/search?' + new URLSearchParams({ q }), {}, 20000);
+    if (!r.ok) throw new Error('歌詞サーバーエラー ' + r.status);
+    const list = await r.json();
+    const seen = new Set(), out = [];
+    for (const d of list) {
+      if (!d.syncedLyrics && !d.plainLyrics) continue;
+      const k = (d.artistName + '|' + d.trackName).toLowerCase();
+      if (seen.has(k)) continue; seen.add(k); out.push(d);
+    }
+    // タイミング付きを優先
+    return out.sort((a,b) => (!!b.syncedLyrics) - (!!a.syncedLyrics)).slice(0, 10);
+  }
+  const lrcToItem = d => ({ title: d.trackName, artist: d.artistName, album: d.albumName || '', duration: d.duration || 0, cover: '', lrc: d });
+  // 人気順の曲リスト（中継サーバー経由で Deezer / iTunes）→ 取れなければ歌詞DBを直接検索
+  async function searchTracks(q){
+    if (SERVER) {
+      try {
+        const r = await fetchT(SERVER + '/search?' + new URLSearchParams({ q }), {}, 12000);
+        const j = await r.json();
+        log(`人気順検索(${j.source || '-'})「${q}」: ${(j.items || []).length}件`);
+        if (j.items?.length) return j.items;
+      } catch (e) { log('人気順検索 失敗:', e.message); }
+    }
+    return (await lrcSearch(q)).map(lrcToItem);
+  }
+  function showResults(list, note){
+    const box = $('#results');
+    if (!list.length) { box.innerHTML = `<div class="hint">${note || '見つかりませんでした。英語のつづりでも試してみてください'}</div>`; return; }
+    box.innerHTML = (note ? `<div class="hint">${esc(note)}</div>` : '') + list.map((d, i) =>
+      `<button class="res" data-i="${i}">
+        ${d.cover ? `<img src="${esc(d.cover)}" alt="">` : ''}
+        <span style="flex:1;min-width:0"><b>${esc(d.title)}</b><small>${esc(d.artist)}</small></span>
+        ${d.lrc ? `<span class="tag${d.lrc.syncedLyrics ? ' sync' : ''}">${d.lrc.syncedLyrics ? 'タイミング付き' : '歌詞のみ'}</span>` : ''}
+      </button>`).join('');
+    box.querySelectorAll('.res').forEach(b => b.onclick = async () => {
+      const d = list[+b.dataset.i];
+      hideResults(); $('#q').blur();
+      log(`検索から選択: ${d.artist} - ${d.title}`);
+      const key = (d.artist + '|' + cleanTitle(d.title)).toLowerCase();
+      let ly = d.lrc ? pack(d.lrc) : null;
+      if (!ly) {
+        $('#title').textContent = d.title; $('#artist').textContent = d.artist;
+        status('歌詞を探しています…');
+        ly = await fetchLyrics(d.artist, d.title, d.duration);
+      }
+      if (!ly || !ly.lines.length) { status(`「${d.title}」の歌詞が見つかりませんでした`); return; }
+      showLyrics(ly, d.artist, d.title, key);
+      status('');
+    });
+  }
+  const hideResults = () => { $('#results').innerHTML = ''; };
+  let searchSeq = 0, typeTimer = null;
+  // allowAI: Enter を押したときだけ、見つからなければ AI で曲名を直して探し直す
+  async function doSearch(q, allowAI){
+    const my = ++searchSeq;
+    if (!q) return hideResults();
+    if (allowAI || !$('#results').innerHTML) $('#results').innerHTML = '<div class="hint">探しています…</div>';
+    try {
+      let list = await searchTracks(q);
+      if (my !== searchSeq) return;
+      if (!list.length && allowAI && hasAI()) {
+        // 日本語やうろ覚えの曲名を、AI に正式な英語タイトルへ直してもらう
+        const g = parseJSON(await gemini([{ text: `次の入力は曲（洋楽・K-POP・ラテンなど）を探すための検索語です（日本語・カタカナ・うろ覚えの可能性あり）。最も当てはまる曲の正式な曲名とアーティスト（元の表記）を JSON {"title":"","artist":""} だけで返してください。\n入力: ${q}` }], true, ['gemini-3.5-flash-lite']));
+        log('AI による言い換え:', g);
+        if (g.title) {
+          list = await searchTracks(`${g.title} ${g.artist || ''}`.trim());
+          if (my !== searchSeq) return;
+          return showResults(list, list.length ? `「${g.title}${g.artist ? ' / ' + g.artist : ''}」で検索しました` : '');
+        }
+      }
+      showResults(list, list.length ? '' : (allowAI ? '' : '見つかりません。Enter で詳しく探します'));
+    } catch (err) {
+      log('検索エラー:', err.message);
+      if (my === searchSeq) showResults([], '検索に失敗しました（' + esc(err.message) + '）。通信状況を確認してください');
+    }
+  }
+  $('#searchForm').onsubmit = e => { e.preventDefault(); clearTimeout(typeTimer); doSearch($('#q').value.trim(), true); };
+  $('#q').addEventListener('input', () => {
+    const q = $('#q').value.trim();
+    $('#searchForm').classList.toggle('typed', !!q);
+    clearTimeout(typeTimer);
+    if (!q) { searchSeq++; return hideResults(); }
+    typeTimer = setTimeout(() => doSearch(q, false), 350);
   });
+  $('#q').addEventListener('focus', () => { const q = $('#q').value.trim(); if (q && !$('#results').innerHTML) doSearch(q, false); });
+  $('#clearQ').onclick = () => { $('#q').value = ''; $('#searchForm').classList.remove('typed'); searchSeq++; hideResults(); $('#q').focus(); };
+  document.addEventListener('click', e => { if (!$('#finder').contains(e.target)) hideResults(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideResults(); $('#q').blur(); } });
 
-  const ex = d.excluded || [];
-  $("excluded").innerHTML = ex.length ? `<details class="card"><summary>対象外にした補助金（${ex.length}件）</summary>
-    <ul>${ex.map((x) => `<li><b>${esc(x.name)}</b>：${esc(x.reason)}</li>`).join("")}</ul></details>` : "";
-  show("results");
-}
-
-function candCard(c, i) {
-  const url = safeUrl(c.url);
-  const days = c.deadline ? Math.ceil((new Date(c.deadline + "T23:59:59+09:00") - Date.now()) / 86400000) : null;
-  const dl = days == null ? "" : days >= 0 ? `あと${days}日` : "締切済み";
-  const icon = { ok: '<span class="ok">✅</span>', ng: '<span class="ng">❌</span>', unknown: '<span class="q">❓</span>' };
-  const man = (v) => (v == null || v === "" ? "—" : `${Number(v).toLocaleString()}万円`);
-  return `<article class="card cand">
-    <div class="muted">${i + 1}位・${esc(c.level)}・${esc(c.agency)}</div>
-    <h3>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</h3>
-    <div class="tags">
-      <span class="tag ${c.status === "公募中" ? "" : "wait"}">${esc(c.status)}</span>
-      ${dl ? `<span class="tag">${esc(dl)}</span>` : ""}
-      ${c.fit ? `<span class="tag">相性：${esc({ high: "高", mid: "中", low: "低" }[c.fit] || c.fit)}</span>` : ""}
-    </div>
-    <div class="money">
-      <div><b>${man(c.max_amount_man)}</b><span>上限</span></div>
-      <div><b>${esc(c.rate || "—")}</b><span>補助率</span></div>
-      <div><b>${man(c.estimated_man)}</b><span>もらえる見込み</span></div>
-    </div>
-    ${c.estimate_note ? `<div class="muted">${esc(c.estimate_note)}</div>` : ""}
-    <div class="muted">公募期間：${esc(c.period || "要確認")}</div>
-    <ul class="checks">${(c.checks || []).map((k) => `<li>${icon[k.result] || "・"} ${esc(k.item)}${k.note ? `<span class="muted">（${esc(k.note)}）</span>` : ""}</li>`).join("")}</ul>
-    ${c.confirm_contact ? `<div class="muted">確認先：${esc(c.confirm_contact)}</div>` : ""}
-    ${c.first_step ? `<div class="first">まずやること：${esc(c.first_step)}</div>` : ""}
-    <div class="actions"><button class="ghost" id="draft-${i}" type="button">この補助金の下書きを作る</button></div>
-  </article>`;
-}
-
-// ===== 最小限の Markdown 表示（HTMLは全部エスケープ） =====
-function md(src) {
-  const lines = src.replace(/\r/g, "").split("\n");
-  let html = "", inList = null, table = [];
-  const inline = (t) => esc(t)
-    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-    .replace(/【要確認[:：]?([^】]*)】/g, "<mark>【要確認:$1】</mark>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-    .replace(/(^|[\s（(])(https?:\/\/[^\s<）)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
-  const closeList = () => { if (inList) { html += `</${inList}>`; inList = null; } };
-  const flushTable = () => {
-    if (!table.length) return;
-    const rows = table.filter((r) => !/^\s*\|?\s*:?-{2,}/.test(r));
-    const cells = (r) => r.replace(/^\s*\||\|\s*$/g, "").split("|").map((c) => inline(c.trim()));
-    html += "<table>" + rows.map((r, i) => "<tr>" + cells(r).map((c) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("") + "</tr>").join("") + "</table>";
-    table = [];
+  $('#targetLang').value = target();
+  $('#targetLang').onchange = () => {
+    store.set('target', $('#targetLang').value);
+    log('訳す言語: ' + LANGS[target()].name);
+    if (!lines.length || !hasAI()) return;
+    const artist = $('#artist').textContent, title = $('#title').textContent;
+    setExtLink(artist, title);
+    lines.forEach(l => { if (l.en) l.ja = null; }); render(); status('訳し直しています…');
+    translateLines(artist, title).then(() => { render(); status(''); }).catch(e => { lines.forEach(l => { if (l.ja === null) l.ja = ''; }); render(); status(e.message); });
   };
-  for (const line of lines) {
-    if (/^\s*\|.*\|\s*$/.test(line)) { closeList(); table.push(line); continue; }
-    flushTable();
-    let m;
-    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { closeList(); const n = m[1].length; html += `<h${n}>${inline(m[2])}</h${n}>`; }
-    else if ((m = line.match(/^\s*[-*]\s+\[( |x)\]\s+(.*)/i))) { if (inList !== "ul") { closeList(); html += "<ul>"; inList = "ul"; } html += `<li>${m[1].trim() ? "☑" : "☐"} ${inline(m[2])}</li>`; }
-    else if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (inList !== "ul") { closeList(); html += "<ul>"; inList = "ul"; } html += `<li>${inline(m[1])}</li>`; }
-    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (inList !== "ol") { closeList(); html += "<ol>"; inList = "ol"; } html += `<li>${inline(m[1])}</li>`; }
-    else if ((m = line.match(/^>\s?(.*)/))) { closeList(); html += `<blockquote>${inline(m[1])}</blockquote>`; }
-    else if (!line.trim()) { closeList(); }
-    else { closeList(); html += `<p>${inline(line)}</p>`; }
-  }
-  closeList(); flushTable();
-  return html;
-}
-
-$("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(lastDraft); $("copy").textContent = "コピーしました"; }
-  catch { $("copy").textContent = "コピーできませんでした"; }
-  setTimeout(() => ($("copy").textContent = "コピー"), 1800);
-});
-$("download").addEventListener("click", () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([lastDraft], { type: "text/markdown" }));
-  a.download = `${lastDraftName || "申請書"}_下書き.md`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-
-// ===== 小物 =====
-function show(id){ $(id).classList.remove("hidden"); }
-function hide(id){ $(id).classList.add("hidden"); }
-function setBusy(b){
-  $("submit").disabled = b;
-  document.querySelectorAll('[id^="draft-"]').forEach((el) => (el.disabled = b));
-}
-function startStatus(t){ $("status-head").innerHTML = `<span class="spinner"></span>${esc(t)}`; $("log").innerHTML = ""; show("status"); }
-function endStatus(t){ $("status-head").textContent = t; }
-function log(t){ const li = document.createElement("li"); li.textContent = t; $("log").appendChild(li); $("log").scrollTop = 1e6; }
-function showError(m){ $("error").textContent = m; show("error"); endStatus("止まりました"); }
-
-// ===== ?mock 用のサンプル（実在の制度ではありません） =====
-async function mock(path) {
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  if (path === "/api/search") {
-    for (const m of ["Jグランツで国の補助金を確認中", "検索: ○○市 補助金 中小企業", "確認: https://example.jp/hojokin"]) { log(m); await wait(400); }
-    return {
-      summary: "【サンプル表示】これは画面確認用の架空データです。",
-      assumptions: ["開業前のため、事業者になるまで申請できない制度があります"],
-      candidates: [{
-        name: "サンプル市 創業支援補助金（架空）", level: "市町村", agency: "サンプル市", url: "https://example.jp/",
-        status: "公募中", period: "2026年12月1日〜2027年1月31日", deadline: "2027-01-31",
-        max_amount_man: 50, rate: "2/3", estimated_man: 40, estimate_note: "60万円 × 2/3 = 40万円（上限50万円以内）",
-        fit: "high",
-        checks: [{ item: "市内に事業所がある", result: "ok" }, { item: "開業後1年以内", result: "unknown", note: "開業予定日を確認" }],
-        confirm_contact: "サンプル市 産業振興課", first_step: "商工会で事前相談の予約をする",
-      }],
-      excluded: [{ name: "サンプル県 設備補助金（架空）", reason: "従業員5人以上が条件" }],
-      questions: ["開業予定日"],
-    };
-  }
-  log("確認: https://example.jp/youryou.pdf"); await wait(500);
-  return { markdown: "# サンプル市 創業支援補助金（架空）申請書 下書き\n> 画面確認用のサンプルです\n## 経費と補助金額\n| 経費 | 金額 |\n|---|---|\n| タブレット | 40万円 |\n| アプリ | 20万円 |\n## 必要書類チェックリスト\n- [ ] 見積書\n- [ ] 開業届の写し【要確認: 開業日】" };
-}
+  if (SERVER) { $('#serverNote').style.display = 'block'; $('#keyArea').classList.add('hidden'); }
+  loadSettings();
+  log('起動: ' + (SERVER ? 'サーバー経由 ' : 'キー直接 ') + navigator.userAgent);
+  if (!hasAI()) status('曲名で探すのはそのまま使えます。聴き取りと和訳には、設定で Gemini キーが必要です');
+  if (SERVER) fetchT(SERVER + '/ping', {}, 10000).then(r => r.json()).then(j => {
+    log('中継サーバー:', j);
+    if (!j.version) status('中継サーバーが古いままです。Cloudflare で最新の worker.js をデプロイしてください');
+    else if (!j.gemini_key) status('中継サーバーに GEMINI_KEY が入っていません');
+  }).catch(e => { log('中継サーバーに接続できない:', e.message); status('中継サーバーにつながりません（' + e.message + '）。Cloudflare の worker.js を最新にしてデプロイしてください'); });
+  fetchT('https://lrclib.net/api/search?q=test', {}, 10000).then(r => log('歌詞サーバー: ' + r.status)).catch(e => log('歌詞サーバーに接続できない:', e.message));
+})();
 </script>
 </body>
 </html>
