@@ -2,913 +2,1084 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17132A">
-<title>Lyric Lens — 洋楽をその場で和訳</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>関西 学生起業ナビ｜起業までの半年の道案内</title>
+<meta name="description" content="京都・大阪・兵庫・滋賀・奈良で起業したい大学生向けに、大学・市町村・府県・国の支援を、いつ・どこで・何をすればいいか月ごとに案内します。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --night:#17132A; --dusk:#221C3B; --rule:#30295A; --mist:#EDE8F5; --haze:#9A93B3; --lamp:#F2B544;
-    --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
-    --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
-    --lvl:0;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{background:var(--night);color:var(--mist);font-family:var(--gothic);font-size:15px;line-height:1.6;
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-    display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
-  button,input,select{font:inherit;color:inherit}
-  button{cursor:pointer}
-  :focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
-
-  /* ---------- header ---------- */
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px 22px}
-  .logo{font-family:var(--mincho);font-weight:700;font-size:19px;letter-spacing:.01em}
-  .tools{display:flex;gap:2px}
-  .langsel{display:flex;align-items:center;gap:6px;margin:0 6px 0 0;padding:0 4px 0 12px;height:36px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--rule);color:var(--haze);font-size:12px;cursor:pointer}
-  .langsel span{font-family:var(--mincho)}
-  .langsel select{width:auto;background:none;border:none;border-radius:0;padding:0 4px;font-size:14px;color:var(--mist);cursor:pointer}
-  .langsel select:focus{outline:none}
-  .langsel:focus-within{box-shadow:inset 0 0 0 1.5px var(--lamp)}
-  .langsel option{background:var(--dusk)}
-  .icon{width:42px;height:42px;border:none;background:none;border-radius:50%;display:grid;place-items:center;color:var(--haze)}
-  .icon:hover{color:var(--mist);background:rgba(237,232,245,.06)}
-  .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-
-  /* ---------- now playing ---------- */
-  #nowPlaying{padding:22px 22px 0;max-width:640px;width:100%;margin:0 auto}
-  #title{font-family:var(--mincho);font-weight:700;font-size:28px;line-height:1.3;letter-spacing:.01em}
-  #title:empty,#artist:empty{display:none}
-  #artist{color:var(--haze);font-size:14px;margin-top:4px}
-  #extLink{color:var(--lamp);font-size:13px;margin-top:8px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-  #status{font-size:13px;color:#E8CF9C;margin-top:10px;line-height:1.65}
-  #status:empty{display:none}
-  #meter{display:none!important}
-
-  /* ---------- lyrics ---------- */
-  #stage{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
-  #lyrics{max-width:640px;margin:0 auto;padding:18px 22px 150px}
-  #lyrics:empty{display:none}
-  .ln{padding:10px 0 12px}
-  .ln .ja{font-family:var(--mincho);font-weight:500;font-size:19px;line-height:1.7}
-  .ln .en{color:var(--haze);font-size:13px;line-height:1.55;margin-top:2px}
-  .ln.gap{padding:6px 0;color:var(--rule);font-size:12px}
-  .ln.gap .ja{font-family:var(--gothic);font-size:12px;color:var(--rule)}
-  .ln.here{border-left:2px solid var(--lamp);padding-left:14px;margin-left:-16px}
-  .ln.here::before{content:'今このあたり';display:block;color:var(--lamp);font-size:11px;margin-bottom:2px}
-  .pending{color:var(--haze);font-family:var(--gothic);font-size:14px}
-
-  #empty{display:none!important}
-
-  /* ---------- search: the main thing ---------- */
-  #top{max-width:640px;width:100%;margin:0 auto;padding:0 18px;transition:padding .45s cubic-bezier(.2,.8,.2,1)}
-  body:not(.has-song) #top{padding-top:12vh}
-  #hero{font-family:var(--mincho);font-weight:700;font-size:clamp(26px,7.4vw,36px);line-height:1.4;letter-spacing:.02em;padding:0 4px 22px}
-  #hero span{display:block;font-family:var(--gothic);font-weight:400;font-size:14px;color:var(--haze);letter-spacing:0;margin-top:10px;line-height:1.7}
-  body.has-song #hero{display:none}
-  #finder{position:relative;z-index:6}
-  #searchForm{display:flex;align-items:center;gap:6px;background:var(--dusk);border-radius:30px;padding:6px 6px 6px 18px;
-    box-shadow:inset 0 0 0 1px var(--rule);transition:box-shadow .2s}
-  #searchForm:focus-within{box-shadow:inset 0 0 0 1.5px var(--lamp)}
-  #searchForm > svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--haze);stroke-width:1.7;stroke-linecap:round}
-  #q{flex:1;min-width:0;background:none;border:none;border-radius:0;padding:12px 4px;font-family:var(--mincho);font-weight:500;font-size:19px}
-  body.has-song #q{font-size:16px;padding:8px 4px}
-  #q::placeholder{color:#6E6790;font-family:var(--gothic);font-weight:400;font-size:16px}
-  #q:focus{outline:none}
-  #q::-webkit-search-cancel-button{display:none}
-  #clearQ,#listenBtn{position:relative;flex:none;width:44px;height:44px;border:none;border-radius:50%;display:grid;place-items:center;background:none;color:var(--haze)}
-  #clearQ svg,#listenBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  #listenBtn{color:var(--lamp);background:rgba(242,181,68,.1)}
-  #searchForm #clearQ{display:none}
-  #searchForm.typed #clearQ{display:grid}
-  body.has-song #listenBtn,body.has-song #clearQ{width:38px;height:38px}
-  #listenBtn::before,#listenBtn::after{content:'';position:absolute;border-radius:50%;pointer-events:none;border:1px solid transparent;transition:transform .09s linear,border-color .3s}
-  #listenBtn::before{inset:-6px} #listenBtn::after{inset:-13px}
-  #listenBtn.on{background:var(--lamp);color:var(--night)}
-  #listenBtn.on::before{border-color:rgba(242,181,68,.6);transform:scale(calc(1 + var(--lvl)*.35))}
-  #listenBtn.on::after{border-color:rgba(242,181,68,.3);transform:scale(calc(1 + var(--lvl)*.6))}
-  #listenBtn.busy svg{animation:breathe 1.6s ease-in-out infinite}
-  @keyframes breathe{50%{opacity:.35}}
-  #listenLabel{font-size:13px;color:var(--lamp);padding:8px 18px 0;min-height:0}
-  #listenLabel:empty{display:none}
-  #mictip{font-size:13px;color:var(--haze);padding:12px 6px 0}
-  body.has-song #mictip{display:none}
-  #results{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--dusk);border-radius:18px;
-    box-shadow:0 18px 50px rgba(5,3,15,.55),inset 0 0 0 1px var(--rule);max-height:62vh;overflow-y:auto;padding:4px 14px}
-  #results:empty{display:none}
-  #results .hint{padding:12px 4px}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-  /* ---------- sheets ---------- */
-  .sheet{position:fixed;inset:0;background:rgba(10,8,22,.62);display:none;align-items:flex-end;justify-content:center;z-index:10}
-  .sheet.open{display:flex}
-  .sheet .box{background:var(--dusk);width:100%;max-width:560px;border-radius:22px 22px 0 0;
-    padding:10px 22px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
-  .sheet .box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--rule);margin:0 auto 16px}
-  .sheet h2{font-family:var(--mincho);font-weight:700;font-size:20px;margin-bottom:6px}
-  label{display:block;font-size:13px;color:var(--haze);margin:16px 0 6px}
-  input,select{width:100%;background:var(--night);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font-size:16px}
-  input::placeholder{color:#5F5880}
-  input:focus,select:focus{border-color:var(--lamp);outline:none}
-  .hint{font-size:12.5px;color:var(--haze);margin-top:8px;line-height:1.7}
-  .hint a{color:var(--lamp)}
-  .btns{display:flex;gap:10px;margin-top:22px}
-  .btns button,.sbtn{flex:1;height:48px;border-radius:24px;border:none;font-size:15px;font-weight:700}
-  .primary{background:var(--lamp);color:var(--night)}
-  .ghost{background:none;color:var(--mist);box-shadow:inset 0 0 0 1px var(--rule)}
-  .res{display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;border-bottom:1px solid var(--rule);padding:12px 2px;text-align:left}
-  .res:last-child{border-bottom:none}
-  .res img{width:48px;height:48px;border-radius:6px;flex:none;object-fit:cover}
-  .res b{display:block;font-family:var(--mincho);font-weight:700;font-size:16px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .res small{display:block;color:var(--haze);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tag{font-size:11px;padding:2px 9px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--rule);color:var(--haze);white-space:nowrap;flex:none}
-  .tag.sync{color:var(--lamp);box-shadow:inset 0 0 0 1px rgba(242,181,68,.4)}
-  #keyArea.hidden{display:none}
-  .linkbtn{background:none;border:none;color:var(--haze);font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:18px}
-  #logBox{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-all;background:var(--night);border-radius:12px;padding:12px;max-height:55vh;overflow-y:auto;color:var(--haze);margin-top:10px}
+/* VOICE: 先輩がくれる「旅のしおり」。やさしく、でも正確。
+   IDEA: 京都の路線図。相談→創業塾→証明書→開業→補助金を駅のようにたどる。
+   PICTURE: トップの路線図（5つの駅）と、結果の縦の路線（タイムライン）。
+   COLOUR and TYPE: 生成りの紙・墨の文字・弁柄の朱、支えに抹茶と金茶。見出しは Zen Kaku Gothic New、本文は Noto Sans JP。
+   LAYOUT: 全幅の朱の帯に題と路線図、下に720pxの一段組み。タブは上に張り付く。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5efe3,#15120e);--card:light-dark(#fffdf8,#201c17);--soft:light-dark(#f2ebdd,#2a251f);--line:light-dark(#e3d9c6,#3a332b);
+  --ink:light-dark(#1d1a16,#f1ebe0);--sub:light-dark(#655d52,#b5ab9c);
+  --accent:light-dark(#a23b2a,#e0775f);--accent-ink:light-dark(#fff,#1d1a16);--accent-soft:light-dark(#f7e3dc,#3b2520);
+  --ok:light-dark(#3f6b33,#9cc98c);--ok-soft:light-dark(#e8f0e1,#24301f);--gold:light-dark(#a56a12,#e0b25a);
+  --warn:light-dark(#8a5a00,#e8b860);--warn-soft:light-dark(#fff3d9,#33291a);--warn-line:light-dark(#efd9a6,#5a4728);
+  --hero:light-dark(#9e3626,#3a1b15);--hero-ink:#fff8ee;--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent);text-underline-offset:2px}
+h1,h2,h3,.rec,.amt,.when{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif}
+.hero{background:var(--hero);color:var(--hero-ink);padding:28px max(5vw,16px) 26px}
+.hero-in{max-width:720px;margin:0 auto}
+.hero h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:0 0 10px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
+.hero .lead{margin:0;font-size:15px;opacity:.92;max-width:34em}
+.route{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:22px 0 14px;padding:0;position:relative}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:4px;border-radius:2px;background:rgba(255,248,238,.45)}
+.route li{position:relative;text-align:center;font-size:12px;font-weight:700;line-height:1.35}
+.route li b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--hero-ink);color:#9e3626;font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;position:relative;box-shadow:0 0 0 4px rgba(255,248,238,.25)}
+.route li:last-child b{background:#f2c46b;color:#3a1b15}
+.route li span{display:block;font-weight:400;opacity:.85;font-size:11px}
+.promises{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:12px}
+.promises li{border:1px solid rgba(255,248,238,.4);border-radius:999px;padding:3px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+label small{font-weight:400;color:var(--sub);margin-left:6px}
+select,input,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);min-height:46px}
+select:focus,input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg input,.chips input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;margin:0}
+.seg,.chips{position:relative}
+.seg label{margin:0;text-align:center;font-weight:500;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer;font-size:13px;min-height:44px;display:grid;place-items:center;line-height:1.3}
+.seg input:checked+label,.chips input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible+label,.chips input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{margin:0;font-weight:500;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--soft);cursor:pointer;min-height:44px;display:flex;align-items:center}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;cursor:pointer;background:var(--accent);color:var(--accent-ink);width:100%;margin-top:20px;font-size:17px;min-height:52px}
+.ghost{background:var(--accent-soft);color:var(--accent);font-size:15px;margin-top:10px;padding:12px;min-height:46px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+details#more{margin-top:18px;border-top:1px dashed var(--line);padding-top:8px}
+details#more summary{font-weight:700;cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-items:center}
+.import{background:var(--soft);border-radius:14px;padding:14px;margin-bottom:4px}
+.import input[type=file]{background:var(--card)}
+textarea.memo{min-height:220px;font-size:13px;margin-top:8px}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sheet-head h2{margin:0;font-size:20px}
+.prog{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--accent-soft);margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.sq{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:12px}
+.sq.first{border-top:0;margin-top:4px}
+.sq .no{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:700;margin-right:8px}
+.sq .no.x{background:var(--gold,#a87a2a)}
+.sq h3{display:flex;align-items:center;margin:0;font-size:16px}
+.sq .q{font-weight:700;margin:6px 0 2px;font-size:14px}
+.sq .hint{font-size:13px;color:var(--sub);margin:2px 0 6px}
+.sq details{font-size:13px;margin:0 0 6px}
+.sq details summary{cursor:pointer;color:var(--accent);min-height:32px;display:flex;align-items:center}
+.sq details p{background:var(--soft);border-radius:10px;padding:8px 10px;margin:4px 0}
+.sq textarea{min-height:96px;font-size:15px;resize:vertical}
+.uses{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.uses span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--sub)}
+.bmc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:auto auto auto;border:2px solid var(--ink);margin:12px 0 4px;background:var(--card)}
+.bmc .box{border:1px solid var(--ink);padding:6px 4px 8px;min-height:112px;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;background:var(--card);color:var(--ink);font:inherit;border-radius:0;margin:0;width:auto}
+.bmc .box:hover{background:var(--soft)}
+.bmc .box .n{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;font-style:italic}
+.bmc .box b{color:var(--accent);font-size:12px;line-height:1.25}
+.bmc .box span{font-size:10px;color:var(--sub);line-height:1.35}
+.bmc .box p{margin:2px 0 0;font-size:11px;line-height:1.4;text-align:left;width:100%;white-space:pre-wrap;word-break:break-all;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+.bmc .box.done{background:var(--accent-soft)}
+.b8{grid-column:1/3;grid-row:1/3}.b7{grid-column:3/5;grid-row:1}.b6{grid-column:3/5;grid-row:2}.b2{grid-column:5/7;grid-row:1/3}
+.b4{grid-column:7/9;grid-row:1}.b3{grid-column:7/9;grid-row:2}.b1{grid-column:9/11;grid-row:1/3}.b9{grid-column:1/6;grid-row:3}.b5{grid-column:6/11;grid-row:3}
+.bmc.extra{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+.bmc.extra .box{grid-column:auto;grid-row:auto;min-height:96px}
+.bmc.extra .box .n{background:var(--gold)}
+.sq.flash textarea{outline:3px solid var(--accent)}
+.bmc-wrap{overflow-x:auto;margin:12px -4px 4px;padding:0 4px 6px;-webkit-overflow-scrolling:touch}
+.bmc-wrap .bmc{min-width:680px;margin:0}
+.bmc .cell{border:1px solid var(--ink);padding:6px 6px 6px;min-height:150px;display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--card)}
+.bmc .cell.done{background:var(--accent-soft)}
+.bmc .cell .hd{display:flex;align-items:center;gap:5px}
+.bmc .cell .n{display:inline-grid;place-items:center;min-width:20px;height:20px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;font-style:italic}
+.bmc.extra .cell .n{background:var(--gold)}
+.bmc .cell b{color:var(--accent);font-size:13px;line-height:1.25}
+.bmc .cell .qq{font-size:11px;color:var(--sub);line-height:1.35}
+.bmc .cell textarea{flex:1;min-height:90px;font-size:14px;padding:6px;border-radius:6px;background:transparent;border:1px dashed var(--line);resize:none;line-height:1.5}
+.bmc .cell textarea:focus{background:var(--card)}
+.bmc.extra{min-width:0}
+.bmc.extra .cell{min-height:130px}
+.helper{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px}
+.helper b{font-size:14px}
+.helper .ex{background:var(--card);border-radius:8px;padding:6px 8px;margin:6px 0 0}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns2 button{margin-top:10px}
+#paper{position:fixed;left:-99999px;top:0;width:1123px;background:#fff;color:#222;padding:28px;font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif}
+#paper h1{font-size:22px;margin:0 0 4px;color:#a23b2a}
+#paper .meta{font-size:12px;color:#666;margin-bottom:10px}
+#paper .g{display:grid;grid-template-columns:repeat(10,1fr);border:2px solid #222}
+#paper .g.x{grid-template-columns:repeat(4,1fr);margin-top:12px}
+#paper .c{border:1px solid #222;padding:8px;min-height:170px}
+#paper .g.x .c{min-height:120px}
+#paper .c .t{font-weight:700;color:#a23b2a;font-size:14px}
+#paper .c .t i{display:inline-block;background:#a23b2a;color:#fff;padding:0 6px;margin-right:6px;font-style:italic}
+#paper .g.x .c .t i{background:#a56a12}
+#paper .c .v{white-space:pre-wrap;font-size:12.5px;line-height:1.55;margin-top:4px;word-break:break-all}
+#paper .c .v.e{color:#aaa}
+.sheet-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.sheet-table th,.sheet-table td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+.sheet-table th{background:var(--soft);width:34%;font-size:13px}
+.sheet-table th small{display:block;font-weight:400;color:var(--sub);margin-top:2px}
+.sheet-table td{white-space:pre-wrap;word-break:break-word}
+.sheet-table td.empty{color:var(--sub)}
+.sheet-table caption{text-align:left;font-weight:700;margin:14px 0 4px}
+.sec-label{font-size:12px;font-weight:700;color:var(--sub);margin:18px 0 0;letter-spacing:.05em}
+.found{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+.found mark{background:light-dark(#fde9a8,#5a4a1a);color:inherit;border-radius:3px;padding:0 3px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;margin:16px 0 0;position:sticky;top:8px;z-index:5;box-shadow:0 6px 16px light-dark(rgba(60,40,20,.08),rgba(0,0,0,.35))}
+.tabs button{margin:0;background:transparent;color:var(--sub);font-size:12px;padding:8px 2px;border-radius:10px;min-height:44px;line-height:1.25}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.warn{background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.timeline{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--accent-soft)}
+.timeline>li{position:relative;margin:0 0 14px}
+.timeline>li::before{content:"";position:absolute;left:-23px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--card);border:4px solid var(--accent)}
+.timeline .card{margin:0}
+.when{font-size:13px;font-weight:700;color:var(--accent)}
+.kind{font-size:11px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px;margin-left:6px;font-family:"Noto Sans JP",sans-serif}
+.step h3{margin:2px 0 6px;font-size:18px;line-height:1.4}
+.gain{background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:8px 12px;font-size:14px;margin:10px 0}
+.say{background:var(--soft);border-left:4px solid var(--gold);border-radius:4px 12px 12px 4px;padding:8px 12px;font-size:14px;margin:10px 0}
+.muted{color:var(--sub);font-size:13px}
+ul.small{margin:6px 0;padding-left:20px;font-size:14px}
+.src{font-size:12px;color:var(--sub);margin-top:10px}
+.badge{font-size:11px;border-radius:6px;padding:1px 7px;margin-left:4px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.ng{background:var(--warn-soft);color:var(--warn)}
+.tel{white-space:nowrap;font-weight:700}
+.hidden{display:none!important}
+.cal{overflow-x:auto;margin:0 -4px}
+.cal table{border-collapse:separate;border-spacing:3px;font-size:12px;min-width:560px;width:100%}
+.cal th{font-weight:600;color:var(--sub);padding:4px 2px;text-align:center;white-space:nowrap}
+.cal th.n,.cal td.n{text-align:left;position:sticky;left:0;background:var(--card);min-width:118px;max-width:140px;padding:6px 6px 6px 2px;font-weight:500;color:var(--ink);font-size:13px;line-height:1.35;z-index:1}
+.cal td.m{height:30px;border-radius:6px;background:var(--soft)}
+.cal td.m.on.g0{background:var(--accent)} .cal td.m.on.g1{background:var(--ok)} .cal td.m.on.g2{background:var(--gold)}
+.cal td.m.est.g0{background:light-dark(#ecc4b9,#5a2d24)} .cal td.m.est.g1{background:light-dark(#c9dabd,#34452c)} .cal td.m.est.g2{background:light-dark(#efd6a6,#5a4520)}
+.cal .now{outline:2px solid var(--ink);outline-offset:-2px}
+.soon{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.legend{font-size:12px;color:var(--sub);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.tip h3{font-size:17px;margin:0 0 6px;line-height:1.45}
+.prop{border:2px solid var(--accent)}
+.prop h2{font-size:22px;margin:0 0 4px}
+.prop h3{font-size:16px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.rec{font-size:24px;font-weight:900;color:var(--accent);line-height:1.3}
+.sub-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--card)}
+.sub-card .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.sub-card .amt{font-size:20px;font-weight:900;white-space:nowrap;color:var(--accent)}
+.sub-card .amt small{font-size:12px;font-weight:500;color:var(--sub);display:block;text-align:right;font-family:"Noto Sans JP",sans-serif}
+.uses-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:13px}
+.uses-row span{background:var(--soft);border-radius:8px;padding:2px 8px}
+.flag{font-size:12px;color:var(--warn);margin-top:2px}
+.story{display:grid;gap:4px}
+.story .who{font-weight:700}
+.story q{display:block;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;quotes:none}
+.empty{text-align:center;padding:26px 16px}
+.empty b{font-family:"Zen Kaku Gothic New",sans-serif;font-size:18px}
+footer{font-size:12px;color:var(--sub);margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:420px){.route li{font-size:11px}.route li span{display:none}.tabs button{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.timeline>li{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">Lyric Lens</div>
-  <div class="tools">
-    <label class="langsel" title="訳す言語"><span>訳</span><select id="targetLang" aria-label="訳す言語">
-      <option value="ja">日本語</option>
-      <option value="en">English</option>
-      <option value="ko">한국어</option>
-      <option value="zh">中文（简体）</option>
-      <option value="zh-TW">中文（繁體）</option>
-      <option value="es">Español</option>
-      <option value="pt">Português</option>
-      <option value="fr">Français</option>
-      <option value="de">Deutsch</option>
-      <option value="it">Italiano</option>
-      <option value="nl">Nederlands</option>
-      <option value="sv">Svenska</option>
-      <option value="no">Norsk</option>
-      <option value="da">Dansk</option>
-      <option value="fi">Suomi</option>
-      <option value="pl">Polski</option>
-      <option value="cs">Čeština</option>
-      <option value="hu">Magyar</option>
-      <option value="ro">Română</option>
-      <option value="el">Ελληνικά</option>
-      <option value="ru">Русский</option>
-      <option value="uk">Українська</option>
-      <option value="tr">Türkçe</option>
-      <option value="ar">العربية</option>
-      <option value="he">עברית</option>
-      <option value="fa">فارسی</option>
-      <option value="hi">हिन्दी</option>
-      <option value="bn">বাংলা</option>
-      <option value="ur">اردو</option>
-      <option value="th">ไทย</option>
-      <option value="vi">Tiếng Việt</option>
-      <option value="id">Bahasa Indonesia</option>
-      <option value="ms">Bahasa Melayu</option>
-      <option value="tl">Filipino</option>
-      <option value="sw">Kiswahili</option>
-    </select></label>
-    <button class="icon" id="settingsOpen" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+<header class="hero">
+  <div class="hero-in">
+    <h1>関西 学生起業ナビ</h1>
+    <p class="lead">京都・大阪・兵庫・滋賀・奈良で起業したい大学生の、最初の半年の道案内。あなたの事業に合わせて、大学・市町村・府県・国の支援を<b>いつ・どこで・何をすれば得するか</b>の順に並べます。</p>
+    <ol class="route" aria-label="起業までの流れ">
+      <li><b>1</b>相談<span>大学・商工会</span></li>
+      <li><b>2</b>創業塾<span>4回以上</span></li>
+      <li><b>3</b>証明書<span>市町村</span></li>
+      <li><b>4</b>開業<span>届出・登記</span></li>
+      <li><b>¥</b>補助金<span>府県・市・国</span></li>
+    </ol>
+    <ul class="promises">
+      <li>AIは使わず、公式情報だけ</li>
+      <li>関西2府3県の52市町村を確認済み</li>
+      <li>すべてに出典と確認日</li>
+    </ul>
   </div>
 </header>
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-guide" aria-selected="true">提案と<br>道案内</button>
+    <button type="button" role="tab" id="t-sheet" aria-selected="false">準備<br>シート</button>
+    <button type="button" role="tab" id="t-cal" aria-selected="false">カレン<br>ダー</button>
+    <button type="button" role="tab" id="t-tips" aria-selected="false">学生の<br>注意点</button>
+    <button type="button" role="tab" id="t-story" aria-selected="false">先輩の<br>実例</button>
+  </nav>
 
-<section id="top">
-  <h1 id="hero">聴きたい洋楽を、<br>日本語で。<span>曲名を入れると、歌詞と和訳をまとめて表示します。</span></h1>
-  <div id="finder">
-    <form id="searchForm" role="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input id="q" type="search" placeholder="曲名で探す（例: Perfect）" enterkeyhint="search" autocomplete="off" aria-label="曲名">
-      <button type="button" id="clearQ" aria-label="入力を消す"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
-      <button type="button" id="listenBtn" aria-label="流れている曲を聴き取る"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-    </form>
-    <div id="results"></div>
+  <div id="p-guide">
+  <form id="form" class="card">
+    <div class="import">
+      <b>事業の資料から入力する（なくてもOK）</b>
+      <p class="muted" style="margin:2px 0 8px">事業をまとめたPDFを選ぶか、説明文を貼り付けると、下の質問を自動で埋めます。資料はこの端末の中だけで読み取り、どこにも送りません。PowerPointは「PDFで保存」してから選んでください。</p>
+      <input type="file" id="pdf" accept="application/pdf,.pdf,.txt,.md,text/plain" aria-label="事業の資料">
+      <textarea id="biztext" class="memo" style="min-height:90px" placeholder="または、事業の説明をここに貼り付け"></textarea>
+      <button type="button" class="ghost" id="read-text">貼り付けた文から読み取る</button>
+      <div id="import-result" class="hidden"></div>
+    </div>
+
+    <label for="univ">大学</label>
+    <select id="univ" required></select>
+
+    <label for="muni">起業したい場所<small>京都府の市町村／大阪・兵庫・滋賀・奈良の主な市</small></label>
+    <select id="muni" required></select>
+
+    <label for="open">開業したい時期</label>
+    <input id="open" type="month" required>
+
+    <label for="type">どんな事業？</label>
+    <select id="type" required></select>
+
+    <label>お金を何に使いたい？<small>いくつでも</small></label>
+    <div class="chips" id="uses"></div>
+
+    <label for="budget">必要なお金<small>だいたいの合計（万円）</small></label>
+    <input id="budget" type="number" inputmode="numeric" min="0" step="1" placeholder="例：150">
+
+    <details id="more">
+      <summary>くわしく答える（提案が正確になります）</summary>
+
+      <label>一人でやる？仲間とやる？</label>
+      <div class="seg">
+        <input type="radio" name="team" id="tm-solo" value="solo"><label for="tm-solo">一人</label>
+        <input type="radio" name="team" id="tm-team" value="team"><label for="tm-team">仲間と</label>
+        <input type="radio" name="team" id="tm-unk" value="unk" checked><label for="tm-unk">未定</label>
+      </div>
+
+      <label>将来どうしたい？</label>
+      <div class="seg">
+        <input type="radio" name="future" id="fu-grow" value="grow"><label for="fu-grow">投資を受けて大きく</label>
+        <input type="radio" name="future" id="fu-small" value="small"><label for="fu-small">自分のペースで</label>
+        <input type="radio" name="future" id="fu-unk" value="unk" checked><label for="fu-unk">未定</label>
+      </div>
+
+      <label>今どこまで進んでいる？</label>
+      <div class="seg">
+        <input type="radio" name="stage" id="st-idea" value="idea" checked><label for="st-idea">アイデアだけ</label>
+        <input type="radio" name="stage" id="st-proto" value="proto"><label for="st-proto">試作がある</label>
+        <input type="radio" name="stage" id="st-sales" value="sales"><label for="st-sales">もう売上がある</label>
+      </div>
+
+      <label>場所はいる？</label>
+      <div class="seg">
+        <input type="radio" name="place" id="pl-none" value="none" checked><label for="pl-none">いらない</label>
+        <input type="radio" name="place" id="pl-desk" value="desk"><label for="pl-desk">作業場所</label>
+        <input type="radio" name="place" id="pl-shop" value="shop"><label for="pl-shop">お店</label>
+      </div>
+
+      <label>年齢（その年の12月31日時点）</label>
+      <div class="seg">
+        <input type="radio" name="age" id="ag-u19" value="u19"><label for="ag-u19">18歳以下</label>
+        <input type="radio" name="age" id="ag-19" value="19-22" checked><label for="ag-19">19〜22歳</label>
+        <input type="radio" name="age" id="ag-23" value="23"><label for="ag-23">23歳以上</label>
+      </div>
+
+      <div class="row2">
+        <div><label for="sales">1年間の売上の見込み<small>万円</small></label><input id="sales" type="number" inputmode="numeric" min="0" placeholder="例：80"></div>
+        <div><label for="cost">1年間の経費の見込み<small>万円</small></label><input id="cost" type="number" inputmode="numeric" min="0" placeholder="例：30"></div>
+      </div>
+
+      <label>個人で始める？会社を作る？<small>決めているなら</small></label>
+      <div class="seg">
+        <input type="radio" name="form" id="f-kojin" value="kojin"><label for="f-kojin">個人事業</label>
+        <input type="radio" name="form" id="f-kaisha" value="kaisha"><label for="f-kaisha">会社</label>
+        <input type="radio" name="form" id="f-mitei" value="mitei" checked><label for="f-mitei">提案してほしい</label>
+      </div>
+
+      <label>地域や社会の課題を解決する事業？</label>
+      <div class="seg">
+        <input type="radio" name="social" id="s-yes" value="yes"><label for="s-yes">はい</label>
+        <input type="radio" name="social" id="s-no" value="no"><label for="s-no">いいえ</label>
+        <input type="radio" name="social" id="s-unk" value="unk" checked><label for="s-unk">わからない</label>
+      </div>
+    </details>
+
+    <button type="submit">提案と道案内を作る</button>
+  </form>
+
+  <section id="out" class="hidden">
+    <div id="proposal"></div>
+    <div class="card" id="summary"></div>
+    <ol class="timeline" id="steps"></ol>
+    <div class="card">
+      <b>相談に持っていくメモ</b>
+      <p class="muted" style="margin:4px 0 0">この道案内と、「準備シート」タブに書いた内容を文字にまとめます。商工会に相談するときに見せたり、自分のメモに貼ったりできます。</p>
+      <button type="button" class="ghost" id="copy-memo">相談メモをコピー</button>
+      <textarea class="memo hidden" id="memo" readonly aria-label="相談メモ"></textarea>
+    </div>
+  </section>
   </div>
-  <div id="listenLabel"></div>
-  <div id="mictip">曲名が分からないときは、マイクで流れている曲を聴き取れます。</div>
-</section>
 
-<section id="nowPlaying">
-  <div id="title"></div>
-  <div id="artist"></div>
-  <a id="extLink" href="#" target="_blank" rel="noopener" style="display:none">ほかの人の和訳を Google で探す</a>
-  <div id="status"></div>
-  <div id="meter"><i></i></div>
-</section>
-
-<main id="stage">
-  <div id="empty"></div>
-  <div id="lyrics"></div>
-</main>
-
-
-<div class="sheet" id="settings"><div class="box">
-  <h2>設定</h2>
-  <div id="serverNote" class="hint" style="display:none">このサイトはサーバー経由で動くので、API キーの入力はいりません。</div>
-  <div id="keyArea">
-  <label for="geminiKey">Gemini API キー（聴き取り・和訳用）</label>
-  <input id="geminiKey" placeholder="AIza..." autocomplete="off">
-  <div class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> で発行できます。キーはこの端末のブラウザにだけ保存されます。</div>
-  <label for="model">Gemini モデル名（空欄なら自動）</label>
-  <input id="model" placeholder="gemini-3.8-flash" autocomplete="off">
-  <label for="auddToken">AudD トークン（あると曲の特定が正確に）</label>
-  <input id="auddToken" placeholder="空欄でも使えます" autocomplete="off">
+  <div id="p-sheet" class="hidden">
+    <div class="card" id="sheet"></div>
   </div>
-  <label for="clipSec">聴き取る長さ</label>
-  <select id="clipSec"><option value="5">5秒（速い）</option><option value="6" selected>6秒</option><option value="8">8秒</option><option value="10">10秒（確実）</option></select>
-  <div class="btns"><button class="ghost" data-close="settings">閉じる</button><button class="primary" id="saveSettings">保存</button></div>
-  <button class="linkbtn" id="logOpen">動作ログを見る（うまく動かないとき）</button>
-</div></div>
 
-<div class="sheet" id="micAsk"><div class="box">
-  <h2>マイクを使います</h2>
-  <div class="hint" style="font-size:14px">流れている曲を数秒だけ聴いて、曲名と今の位置を調べます。録音はその場で調べるのに使うだけで、保存しません。<br>このあとブラウザの確認が出たら「許可」を選んでください。</div>
-  <div id="micDenied" class="hint" style="display:none;color:#E8CF9C;font-size:14px">マイクがブロックされています。アドレスバー左のマークから「権限」→「マイク」を「許可」にして、ページを読み込み直してください。</div>
-  <div class="btns"><button class="ghost" data-close="micAsk">あとで</button><button class="primary" id="micAllow">マイクを許可する</button></div>
-</div></div>
+  <div id="p-cal" class="hidden">
+    <div class="card">
+      <b>これからの創業塾と補助金（今月から1年）</b>
+      <p class="muted" style="margin:4px 0 10px">終わったものは出さず、今月から1年先までを近い順に並べています。ふだんは選んだ大学と起業する場所に関係あるものだけを出します。名前を押すと出典が開きます。表は横にスクロールできます。</p>
+      <div id="cal"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>補助金</span><span><i style="background:var(--ok)"></i>創業塾</span><span><i style="background:var(--gold)"></i>大学</span><span>濃い色＝日程決定・薄い色＝見込み・太枠＝今月</span></div>
+      <p class="muted" id="cal-foot"></p>
+    </div>
+  </div>
 
-<div class="sheet" id="logs"><div class="box">
-  <h2>動作ログ</h2>
-  <div class="hint">うまく動かないときは、この画面のスクショを送ってください。</div>
-  <div id="logBox"></div>
-  <div class="btns"><button class="ghost" id="logClear">消去</button><button class="primary" data-close="logs">閉じる</button></div>
-</div></div>
+  <div id="p-tips" class="hidden">
+    <div class="card"><b>学生が起業するときに、つまずきやすいこと</b>
+      <p class="muted" style="margin:4px 0 0" id="tips-disc"></p></div>
+    <div id="tips"></div>
+  </div>
 
+  <div id="p-story" class="hidden">
+    <div class="card"><b>この制度を使った、関西の学生起業家</b>
+      <p class="muted" style="margin:4px 0 0">本人の許可をもらった実例だけを載せています。作り話は載せません。</p></div>
+    <div id="stories"></div>
+  </div>
+
+  <footer>
+    データ確認日：<span id="updated"></span>。制度は毎年変わります。申し込む前に、必ずリンク先の公式情報と窓口で確認してください。<br>
+    補助金の申請書類を報酬を得て作成・代理提出することは行政書士の業務です。書き方の相談は、商工会・商工会議所（無料）にしてください。
+  </footer>
+</div>
+
+<script src="data.js"></script>
 <script>
-// ===== ここに Cloudflare Worker の URL を入れると、使う人は API キー不要になります =====
-const WORKER_URL = 'https://black-credit-69e2.7010uno19.workers.dev';   // 例: 'https://lyric-lens.xxxx.workers.dev'
-// =====================================================================================
-(() => {
-  const $ = s => document.querySelector(s);
-  const SERVER = WORKER_URL.replace(/\/$/, '');
-  const store = {
-    get(k, d=''){ try { return localStorage.getItem('ll_'+k) ?? d; } catch { return d; } },
-    set(k, v){ try { localStorage.setItem('ll_'+k, v); } catch {} },
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const TODAY = (() => { const q = new URLSearchParams(location.search).get("today"); return q ? new Date(q + "T00:00:00") : new Date(new Date().toDateString()); })();
+// 確認日の年度（4月〜翌3月）が終わったら「古いかも」
+const isStale = (c) => { if (!c) return false; const t = new Date(c + "T00:00:00"); const fy = t.getMonth() >= 3 ? t.getFullYear() : t.getFullYear() - 1; return TODAY >= new Date(fy + 1, 3, 1); };
+const staleNote = "年度が変わったので、この情報は古いかもしれません。出典のページで今年度の内容を確認してください。";
+
+// ---------- 日付の道具 ----------
+const d = (s) => new Date(s + "T00:00:00");
+const ym = (dt) => `${dt.getFullYear()}年${dt.getMonth() + 1}月`;
+const ymd = (dt) => `${dt.getMonth() + 1}月${dt.getDate()}日`;
+const addMonths = (dt, n) => new Date(dt.getFullYear(), dt.getMonth() + n, 1);
+const fmtDates = (arr) => arr.map((s) => ymd(d(s))).join("・");
+
+// ---------- 選択肢 ----------
+$("updated").textContent = DATA.updated;
+$("univ").innerHTML = Object.entries(DATA.universities).map(([k, u]) => `<option value="${k}">${esc(u.name)}</option>`).join("");
+$("muni").innerHTML = Object.entries(DATA.prefs).map(([pk, pf]) => `<optgroup label="${esc(pf.name)}">${Object.entries(DATA.municipalities).filter(([, m]) => m.pref === pk && !m.hidden).map(([k, m]) => `<option value="${k}">${esc(m.name)}</option>`).join("")}</optgroup>`).join("");
+$("muni").value = "kyotanabe";
+const def = addMonths(TODAY, 6);
+$("open").value = `${def.getFullYear()}-${String(def.getMonth() + 1).padStart(2, "0")}`;
+$("open").min = `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, "0")}`;
+
+$("type").innerHTML = Object.entries(DATA.types).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+$("uses").innerHTML = Object.entries(DATA.uses).map(([k, v]) => `<input type="checkbox" name="uses" id="u-${k}" value="${k}"><label for="u-${k}">${esc(v)}</label>`).join("");
+
+const radio = (n) => document.querySelector(`[name=${n}]:checked`)?.value;
+const setRadio = (n, v) => { const el = document.querySelector(`[name=${n}][value="${v}"]`); if (el) el.checked = true; };
+const num = (id) => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : null; };
+
+function readForm() {
+  return {
+    univ: $("univ").value, muni: $("muni").value, open: $("open").value, type: $("type").value,
+    uses: [...document.querySelectorAll("[name=uses]:checked")].map((e) => e.value),
+    budget: num("budget"), sales: num("sales"), cost: num("cost"),
+    team: radio("team"), future: radio("future"), stage: radio("stage"), place: radio("place"), age: radio("age"),
+    form: radio("form"), social: radio("social"),
   };
-  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];  // 2.5 系は新規ユーザーに提供終了
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  // タイムアウト付き fetch（応答がないまま固まらないように）
-  async function fetchT(url, opt = {}, ms = 45000){
-    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
-    try { return await fetch(url, { ...opt, signal: ac.signal }); }
-    catch (e) { if (e.name === 'AbortError') throw new Error('応答がありませんでした（タイムアウト）'); throw e; }
-    finally { clearTimeout(t); }
-  }
+}
+function fillForm(v) {
+  for (const k of ["univ", "muni", "open", "type"]) if (v[k]) $(k).value = v[k];
+  for (const k of ["budget", "sales", "cost"]) if (v[k] != null) $(k).value = v[k];
+  if (v.uses) document.querySelectorAll("[name=uses]").forEach((e) => (e.checked = v.uses.includes(e.value)));
+  for (const k of ["team", "future", "stage", "place", "age", "form", "social"]) if (v[k]) setRadio(k, v[k]);
+}
+// 入力を覚える（使えない環境でも動く）
+try { const sv = JSON.parse(localStorage.getItem("kyoto-kigyo2") || "null"); if (sv) fillForm(sv); } catch {}
 
-  // ---------- log ----------
-  const logLines = [];
-  function log(...a){
-    const t = new Date().toTimeString().slice(0,8);
-    const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
-    logLines.push(`${t} ${s}`); if (logLines.length > 200) logLines.shift();
-    console.log('[LL]', s);
-    if ($('#logs').classList.contains('open')) $('#logBox').textContent = logLines.join('\n');
-  }
-  window.addEventListener('error', e => log('JSエラー:', e.message));
-  window.addEventListener('unhandledrejection', e => log('JSエラー:', String(e.reason)));
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = readForm();
+  try { localStorage.setItem("kyoto-kigyo2", JSON.stringify(input)); } catch {}
+  const rec = recommend(input);
+  const eff = { ...input, form: input.form === "mitei" ? rec.formKey : input.form, social: input.type === "local" ? "yes" : input.social };
+  const result = build(eff);
+  render(result, eff);
+  renderProposal(rec, eff, result);
+  lastMemo = () => makeMemo(result, eff, rec);
+  memoText = lastMemo();
+  renderSheet();
+  $("memo").classList.add("hidden");
+  $("out").scrollIntoView({ behavior: "smooth" });
+});
 
-  // ---------- state ----------
-  let lines = [], synced = false, hereIdx = -1;
-  let busy = false, currentKey = '', wakeLock = null, audioCtx = null;
-
-  const status = t => $('#status').textContent = t || '';
-  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const openSheet = id => $('#'+id).classList.add('open');
-  const closeSheet = id => $('#'+id).classList.remove('open');
-  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeSheet(b.dataset.close));
-  document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('open'); }));
-
-  // ---------- settings ----------
-  function loadSettings(){
-    $('#geminiKey').value = store.get('gemini');
-    $('#model').value = store.get('model');
-    $('#auddToken').value = store.get('audd');
-    $('#clipSec').value = store.get('clip2','6');
-  }
-  $('#settingsOpen').onclick = () => { loadSettings(); openSheet('settings'); };
-  $('#saveSettings').onclick = () => {
-    store.set('gemini', $('#geminiKey').value.trim());
-    store.set('model', $('#model').value.trim());
-    store.set('audd', $('#auddToken').value.trim());
-    store.set('clip2', $('#clipSec').value);
-    closeSheet('settings'); status('設定を保存しました');
-    log('設定保存: gemini=' + (store.get('gemini') ? 'あり' : 'なし') + ' audd=' + (store.get('audd') ? 'あり' : 'なし'));
+// ============================================================
+// 資料の読み取り（ブラウザの中で文字を取り出し、キーワードで判定。AIは使わない）
+// ============================================================
+function extract(text) {
+  const K = DATA.keywords, t = text.replace(/\s+/g, " ");
+  const count = (words) => words.reduce((n, w) => n + (t.split(w).length - 1), 0);
+  const hits = (words) => words.filter((w) => t.includes(w));
+  const out = { found: {} };
+  // 事業の種類：キーワードが一番多いもの
+  const scores = Object.entries(K.type).map(([k, w]) => [k, count(w), hits(w)]).sort((a, b) => b[1] - a[1]);
+  if (scores[0][1] > 0) { out.type = scores[0][0]; out.found.type = scores[0][2]; }
+  if (scores[1][1] > 0 && scores[1][1] >= scores[0][1] * 0.6) out.second = scores[1][0]; // 2番目も多いとき
+  // 使い道
+  out.uses = Object.entries(K.uses).filter(([, w]) => hits(w).length).map(([k]) => k);
+  out.found.uses = Object.fromEntries(Object.entries(K.uses).map(([k, w]) => [k, hits(w)]).filter(([, h]) => h.length));
+  // 金額：「必要な資金」「開発費」などの近くにある「◯万円」
+  const re = /(必要資金|必要な資金|必要な費用|初期費用|開発費|資金調達|調達額|総額|費用は|費用：|費用:)[^。\n]{0,25}?([0-9０-９][0-9０-９,，.]*)\s*万円/g;
+  let m, amounts = [];
+  while ((m = re.exec(t))) amounts.push(parseFloat(m[2].replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[,，]/g, "")));
+  amounts = amounts.filter((x) => x > 0 && x <= 5000);
+  if (amounts.length) { out.budget = Math.max(...amounts); out.found.budget = [`${out.budget}万円`]; }
+  if (hits(K.grow).length) { out.future = "grow"; out.found.future = hits(K.grow); }
+  if (hits(K.team).length) { out.team = "team"; out.found.team = hits(K.team); }
+  if (hits(K.sales).length) { out.stage = "sales"; out.found.stage = hits(K.sales); }
+  else if (hits(K.proto).length) { out.stage = "proto"; out.found.stage = hits(K.proto); }
+  if (out.type === "local" || hits(K.social).length >= 2) { out.social = "yes"; out.found.social = hits(K.social); }
+  return out;
+}
+function applyExtract(text, from) {
+  if (!text || text.trim().length < 10) { showImport(`<div class="warn">文字を読み取れませんでした。画像だけのPDFは読めないので、説明文を貼り付けてください。</div>`); return; }
+  const r = extract(text);
+  const v = {};
+  for (const k of ["type", "budget", "future", "team", "stage", "social"]) if (r[k] != null) v[k] = r[k];
+  if (r.uses.length) v.uses = r.uses;
+  fillForm(v);
+  if (["future", "team", "stage", "social"].some((k) => v[k])) $("more").open = true;
+  const label = { type: "事業の種類", uses: "お金の使い道", budget: "必要なお金", future: "将来", team: "仲間", stage: "今の段階", social: "地域・社会の課題" };
+  const show = (k) => {
+    if (k === "type") return `${DATA.types[r.type]}（${r.found.type.map((w) => `<mark>${esc(w)}</mark>`).join(" ")}）${r.second ? `<br><span class="muted">「${DATA.types[r.second]}」の言葉も多く出てきました。近いほうを選んでください。</span>` : ""}`;
+    if (k === "uses") return Object.entries(r.found.uses).map(([u, h]) => `${DATA.uses[u]}（${h.map((w) => `<mark>${esc(w)}</mark>`).join(" ")}）`).join("、");
+    return r.found[k].slice(0, 4).map((w) => `<mark>${esc(w)}</mark>`).join(" ");
   };
-  $('#logOpen').onclick = () => { closeSheet('settings'); $('#logBox').textContent = logLines.join('\n') || '（まだログはありません）'; openSheet('logs'); };
-  $('#logClear').onclick = () => { logLines.length = 0; $('#logBox').textContent = ''; };
+  const rows = Object.keys(label).filter((k) => (k === "uses" ? r.uses.length : r.found[k])).map((k) => `<li><b>${label[k]}</b>：${show(k)}</li>`);
+  showImport(`<div class="found"><b>${esc(from)}から読み取りました</b>（${text.length.toLocaleString()}文字）
+    ${rows.length ? `<ul class="small">${rows.join("")}</ul>` : "<p>あてはまる言葉が見つかりませんでした。下の質問に答えてください。</p>"}
+    <div class="muted">黄色の言葉を手がかりに、下の質問を埋めました。違っていたら直してください。${r.budget == null ? "必要なお金は見つからなかったので、入力してください。" : ""}</div></div>`);
+}
+function showImport(html) { $("import-result").innerHTML = html; $("import-result").classList.remove("hidden"); }
+$("read-text").addEventListener("click", () => applyExtract($("biztext").value, "貼り付けた文"));
 
-  // ---------- recording: 生の音声を 16kHz WAV にする ----------
-  async function recordClip(sec){
-    unlockAudio();
-    if (audioCtx.state === 'suspended') await Promise.race([audioCtx.resume(), sleep(1500)]);
-    log('音声エンジン: ' + audioCtx.state);
-    if (audioCtx.state !== 'running') throw new Error('音声の準備ができませんでした。もう一度「聴き取る」を押してください');
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
-    const src = audioCtx.createMediaStreamSource(stream);
-    const proc = audioCtx.createScriptProcessor(4096, 1, 1);
-    const mute = audioCtx.createGain(); mute.gain.value = 0;
-    const bufs = []; let peak = 0, sumSq = 0, n = 0;
-    const lb = $('#listenBtn');
-    let startWall = null;
-    proc.onaudioprocess = e => {
-      if (startWall === null) startWall = performance.now() - (e.inputBuffer.duration*1000);
-      const d = e.inputBuffer.getChannelData(0);
-      bufs.push(new Float32Array(d));
-      let lvl = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > lvl) lvl = v; sumSq += d[i]*d[i]; }
-      n += d.length; peak = Math.max(peak, lvl);
-      lb.style.setProperty('--lvl', Math.min(1, lvl*2.5).toFixed(3));
-    };
-    src.connect(proc); proc.connect(mute); mute.connect(audioCtx.destination);
-    await new Promise(r => setTimeout(r, sec*1000));
-    proc.disconnect(); src.disconnect(); mute.disconnect();
-    stream.getTracks().forEach(t => t.stop());
-    lb.style.setProperty('--lvl', 0);
-    const rms = Math.sqrt(sumSq / Math.max(1,n));
-    log(`録音: ${sec}秒 / 元${audioCtx.sampleRate}Hz / 最大音量 ${peak.toFixed(3)} / 平均 ${rms.toFixed(4)}`);
-    const wav = toWav(bufs, audioCtx.sampleRate, 16000);                                   // AI 用（軽い）
-    const wavHQ = toWav(bufs, audioCtx.sampleRate, Math.min(audioCtx.sampleRate, 44100));  // 指紋照合用（高音質）
-    return { wav, wavHQ, startWall: startWall ?? performance.now() - sec*1000, peak };
-  }
-  function toWav(bufs, rate, outRate){
-    const total = bufs.reduce((a,b) => a + b.length, 0);
-    const all = new Float32Array(total); let o = 0; for (const b of bufs) { all.set(b, o); o += b.length; }
-    const ratio = rate / outRate, outLen = Math.floor(total / ratio), pcm = new Int16Array(outLen);
-    for (let i = 0; i < outLen; i++) {
-      const s = Math.floor(i*ratio), e = Math.min(total, Math.floor((i+1)*ratio)); let acc = 0;
-      for (let j = s; j < e; j++) acc += all[j];
-      const v = Math.max(-1, Math.min(1, acc / Math.max(1, e-s)));
-      pcm[i] = v < 0 ? v*0x8000 : v*0x7fff;
-    }
-    const buf = new ArrayBuffer(44 + pcm.length*2), dv = new DataView(buf);
-    const w = (p, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(p+i, s.charCodeAt(i)); };
-    w(0,'RIFF'); dv.setUint32(4, 36 + pcm.length*2, true); w(8,'WAVE'); w(12,'fmt ');
-    dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,outRate,true);
-    dv.setUint32(28,outRate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40, pcm.length*2, true);
-    new Int16Array(buf, 44).set(pcm);
-    return new Blob([buf], { type:'audio/wav' });
-  }
-  // ボタンを押した瞬間（await より前）に呼ぶ。そうしないとブラウザが音声を止めたままにする
-  function unlockAudio(){
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  }
-  const blobToB64 = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(b); });
-
-  // ---------- Gemini ----------
-  const hasAI = () => !!(SERVER || store.get('gemini'));
-  async function gemini(parts, json = true, prefer = null, extra = {}){
-    const key = store.get('gemini');
-    if (!SERVER && !key) throw new Error('「設定」で Gemini の API キーを入れてください');
-    const list = [...(store.get('model') ? [store.get('model')] : []), ...(prefer || []), ...MODELS];
-    let lastErr, lastStatus;
-    const body = { contents:[{ role:'user', parts }], generationConfig: json ? { responseMimeType:'application/json' } : {}, ...extra };
-    for (const model of [...new Set(list)]) {
-      // 混雑（503/429/500）のときは少し待って同じモデルでもう1回、だめなら次のモデルへ
-      for (let attempt = 0; attempt < 2; attempt++) {
-        let res, j;
-        try {
-          res = SERVER
-            ? await fetchT(SERVER + '/gemini?model=' + encodeURIComponent(model), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
-            : await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-                method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-          j = await res.json().catch(() => ({}));
-        } catch (e) { lastErr = e.message; log(`Gemini(${model}) 通信失敗: ${e.message}`); break; }
-        if (res.ok) {
-          const text = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-          log(`Gemini(${model}) OK`);
-          return text;
-        }
-        lastErr = j.error?.message || ('HTTP ' + res.status); lastStatus = res.status;
-        log(`Gemini(${model}) 失敗 ${res.status}: ${lastErr}`);
-        if (res.status === 401 || res.status === 403) throw new Error('Gemini のキーが正しくありません（Cloudflare の GEMINI_KEY を確認）: ' + lastErr);
-        // 429 は回数の上限なので待っても無駄。混雑（500/503）のときだけ再試行
-        if ([500, 503].includes(res.status) && attempt === 0) { status('AI が混雑中…再試行しています'); await sleep(2000); continue; }
-        break;
-      }
-    }
-    throw new Error(lastStatus === 429 ? 'AI の無料の利用回数の上限に達しました。しばらく（または明日まで）待つ必要があります'
-      : lastStatus === 503 ? 'AI が混雑しています。少し待ってからもう一度試してください' : 'Gemini エラー: ' + lastErr);
-  }
-  function parseJSON(text){
-    const t = text.trim().replace(/^```(?:json)?/,'').replace(/```$/,'');
-    try { return JSON.parse(t); } catch {}
-    const s = t.search(/[\[{]/), e = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
-    return JSON.parse(t.slice(s, e+1));
-  }
-
-  async function geminiListen(wav){
-    const b64 = await blobToB64(wav);
-    const prompt = `これは今スピーカーから流れている曲を録音したクリップです。
-1. 歌われている歌詞を、歌われている言語のまま（英語・スペイン語・日本語・韓国語など何語でも、翻訳せずにその言語の文字で）聞こえたとおり正確に書き起こしてください（推測で補わない）。フレーズごとに「クリップ内で歌い始めた秒数」を付ける。
-2. その歌詞が含まれていそうな曲の候補を、あなたの知識から最大3つ挙げてください（有名な曲を優先）。思い当たらなければ空の配列。
-次の JSON だけを返してください:
-{"segments":[{"start":0.0,"text":""}],"candidates":[{"artist":"","title":""}]}`;
-    const text = await gemini([{ inline_data:{ mime_type:'audio/wav', data:b64 } }, { text: prompt }], true, ['gemini-3.5-flash-lite']);
-    const r = parseJSON(text);
-    log('Gemini 聴き取り:', r);
-    return r;
-  }
-
-  // 聞き取った歌詞から、AI の知識で曲の候補を挙げる（Google 検索なし・軽い）
-  async function candidatesFromLyrics(heard){
-    const prompt = `次は、今流れている曲から聞き取った歌詞の一部です（言語は何語の場合もあり、聞き間違いを含むことがあります）。
-この歌詞が含まれている曲の候補を、可能性の高い順に最大3つ挙げてください。有名な曲を優先。
-JSON {"candidates":[{"artist":"","title":""}]} だけを返してください。
-
-聞き取った歌詞:
-${heard}`;
-    const r = parseJSON(await gemini([{ text: prompt }], true, ['gemini-3.8-flash']));
-    log('歌詞からの候補:', r.candidates || []);
-    return r.candidates || [];
-  }
-
-  // 聞き取った歌詞を Google 検索して曲を特定（AI の当てずっぽうより正確）
-  async function identifyByLyrics(heard){
-    const prompt = `次は、今流れている曲から聞き取った歌詞の一部です（言語は何語の場合もあり、聞き間違いを含むことがあります）。
-Google 検索で歌詞を調べて、この歌詞の曲を特定してください。
-答えは次の2行だけ。特定できなければ「UNKNOWN」とだけ書く。
-ARTIST: アーティスト名
-TITLE: 曲名
-
-聞き取った歌詞:
-${heard}`;
-    const text = await gemini([{ text: prompt }], false, ['gemini-3.8-flash'], { tools: [{ google_search: {} }] });
-    const artist = (text.match(/ARTIST:\s*(.+)/i) || [])[1]?.trim();
-    const title = (text.match(/TITLE:\s*(.+)/i) || [])[1]?.trim();
-    log('歌詞から検索で特定:', artist && title ? `${artist} - ${title}` : 'UNKNOWN');
-    return artist && title ? { artist: artist.replace(/\*+/g,''), title: title.replace(/\*+/g,'') } : null;
-  }
-
-  // ---------- AudD（任意） ----------
-  async function audd(wav){
-    const token = store.get('audd');
-    if (!SERVER && !token) return null;
-    try {
-      const fd = new FormData(); if (!SERVER) fd.append('api_token', token); fd.append('file', wav, 'clip.wav');
-      const res = await fetchT(SERVER ? SERVER + '/audd' : 'https://api.audd.io/', { method:'POST', body: fd }, 10000);
-      const j = await res.json();
-      log(`AudD(${res.status}, ${(wav.size/1024).toFixed(0)}KB):`, j.status === 'success' ? (j.result ? `${j.result.artist} - ${j.result.title} @${j.result.timecode}` : '該当なし') : j.error || j);
-      if (j.status !== 'success' && /limit/i.test(j.error?.error_message || '')) status('AudD の利用回数の上限です（トークンが "test" のままか、無料分を使い切った可能性）');
-      return j.status === 'success' ? j.result : null;
-    } catch (e) { log('AudD 通信失敗:', e.message); return null; }
-  }
-
-  // ---------- 歌詞（LRCLIB） ----------
-  function parseLRC(lrc){
-    const out = [];
-    for (const raw of lrc.split('\n')) {
-      const tags = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
-      if (!tags.length) continue;
-      const text = raw.replace(/\[[^\]]*\]/g, '').trim();
-      for (const m of tags) out.push({ t: +m[1]*60 + +m[2], en: text, ja: null });
-    }
-    return out.sort((a,b) => a.t - b.t);
-  }
-  const cleanTitle = s => s.replace(/\s*[\(\[].*?(feat|ft\.|remaster|version|edit|live|mix).*?[\)\]]/ig,'').replace(/\s+-\s+.*(remaster|version|edit|live|mix).*$/i,'').trim();
-  // 歌詞を探す。別の曲の歌詞を出さないよう、曲名・アーティスト・曲の長さが合うものだけを採用する
-  const norm = x => (x || '').normalize('NFKC').toLowerCase().replace(/[’'"]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  function lyricScore(d, artist, title, duration){
-    const t1 = norm(cleanTitle(d.trackName)), t2 = norm(cleanTitle(title));
-    const titleOk = t1 === t2 || (t2.length >= 4 && (t1.includes(t2) || t2.includes(t1)));
-    const a1 = norm(d.artistName), a2 = norm(artist);
-    const artistOk = !!a2 && (a1 === a2 || a1.includes(a2) || a2.includes(a1) || similarity(a1, a2) >= 0.5);
-    const durOk = !!(duration && d.duration) && Math.abs(d.duration - duration) <= 5;
-    if (!titleOk || !(artistOk || durOk)) return 0;
-    return 1 + (artistOk ? 1 : 0) + (durOk ? 1 : 0) + (d.syncedLyrics ? 0.5 : 0);
-  }
-  async function fetchLyrics(artist, title, duration){
-    const tries = [[artist, title], [artist, cleanTitle(title)]];
-    for (const [a, t] of tries) {
-      try {
-        const qs = { artist_name:a, track_name:t }; if (duration) qs.duration = Math.round(duration);
-        const r = await fetchT('https://lrclib.net/api/get?' + new URLSearchParams(qs));
-        if (r.ok) { const d = await r.json(); if ((d.syncedLyrics || d.plainLyrics) && lyricScore(d, artist, title, duration)) return pack(d); }
-      } catch (e) { log('LRCLIB get 失敗:', e.message); }
-    }
-    let best = null, bestS = 0;
-    for (const q of [`${artist} ${cleanTitle(title)}`, cleanTitle(title)]) {
-      try {
-        const r = await fetchT('https://lrclib.net/api/search?' + new URLSearchParams({ q }));
-        const list = r.ok ? await r.json() : [];
-        for (const d of list) {
-          if (!d.syncedLyrics && !d.plainLyrics) continue;
-          const sc = lyricScore(d, artist, title, duration);
-          if (sc > bestS) { bestS = sc; best = d; }
-        }
-        if (bestS >= 2) break;
-      } catch (e) { log('LRCLIB search 失敗:', e.message); }
-    }
-    if (best) { log(`LRCLIB 採用: ${best.artistName} - ${best.trackName}（一致度 ${bestS}）`); return pack(best); }
-    log(`LRCLIB: 「${artist} - ${title}」に合う歌詞なし`);
-    return null;
-  }
-  function pack(d){
-    if (d.syncedLyrics) return { synced:true, lines: parseLRC(d.syncedLyrics), duration: d.duration };
-    return { synced:false, lines: d.plainLyrics.split('\n').map(s => ({ t:0, en:s.trim(), ja:null })), duration: d.duration };
-  }
-
-  // ---------- 聞こえた歌詞から曲の再生位置を推定 ----------
-  // 照合用の単語分け。アクセント付き文字（ñ, é）やハングルにも対応。
-  // 日本語・中国語は単語の間に空白がないので、1文字ずつに分ける
-  const words = s => {
-    const t = (s || '').normalize('NFKC').toLowerCase().replace(/[’']/g, '');
-    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(t)) return [...t.replace(/[^\p{L}\p{N}]/gu, '')];
-    return t.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
-  };
-  function similarity(a, b){
-    const A = words(a), B = words(b);
-    if (!A.length || !B.length) return 0;
-    const setB = new Map(); B.forEach(w => setB.set(w, (setB.get(w)||0)+1));
-    let hit = 0; A.forEach(w => { const c = setB.get(w); if (c) { hit++; setB.set(w, c-1); } });
-    const bg = x => new Set(x.slice(1).map((w,i) => x[i]+' '+w));
-    const ba = bg(A), bb = bg(B); let bh = 0; ba.forEach(x => bb.has(x) && bh++);
-    return (hit / Math.max(A.length, B.length)) * 0.6 + (ba.size ? bh / Math.max(ba.size, bb.size) : 0) * 0.4;
-  }
-  function estimatePosition(segments){
-    if (!synced || !segments?.length) return null;
-    const cands = [];
-    for (const seg of segments) {
-      if (words(seg.text).length < 2) continue;
-      let best = -1, bestS = 0;
-      for (let i = 0; i < lines.length; i++) {
-        const sc = Math.max(similarity(seg.text, lines[i].en), similarity(seg.text, lines[i].en + ' ' + (lines[i+1]?.en || '')) * 0.9);
-        if (sc > bestS) { bestS = sc; best = i; }
-      }
-      if (best >= 0 && bestS >= 0.35) cands.push({ pos: lines[best].t - (+seg.start || 0), score: bestS, line: lines[best].en });
-    }
-    log('位置合わせ候補:', cands.map(c => `${c.pos.toFixed(1)}s (${c.score.toFixed(2)})`).join(', ') || 'なし');
-    if (!cands.length) return null;
-    // 一番多くの候補が集まる位置（±4秒）を選ぶ
-    let bestPos = null, bestVote = -1;
-    for (const c of cands) {
-      const near = cands.filter(d => Math.abs(d.pos - c.pos) < 4);
-      const vote = near.reduce((a,d) => a + d.score, 0);
-      if (vote > bestVote) { bestVote = vote; bestPos = near.map(d => d.pos).sort((x,y) => x-y)[Math.floor(near.length/2)]; }
-    }
-    return Math.max(0, bestPos);
-  }
-
-  // ---------- 翻訳（訳す言語は画面上の切り替えで選ぶ） ----------
-  // 訳せる言語（元の歌詞は何語でも OK）
-  const LANGS = {
-    'ja': { name:'日本語', short:'日本語', extQ:'和訳' },
-    'en': { name:'英語（English）', short:'英語', extQ:'lyrics English translation' },
-    'ko': { name:'韓国語（한국어）', short:'韓国語', extQ:'lyrics Korean translation' },
-    'zh': { name:'中国語・簡体字（中文）', short:'中国語（簡体字）', extQ:'lyrics Simplified Chinese translation' },
-    'zh-TW': { name:'中国語・繁体字（中文）', short:'中国語（繁体字）', extQ:'lyrics Traditional Chinese translation' },
-    'es': { name:'スペイン語（Español）', short:'スペイン語', extQ:'lyrics Spanish translation' },
-    'pt': { name:'ポルトガル語（Português）', short:'ポルトガル語', extQ:'lyrics Portuguese translation' },
-    'fr': { name:'フランス語（Français）', short:'フランス語', extQ:'lyrics French translation' },
-    'de': { name:'ドイツ語（Deutsch）', short:'ドイツ語', extQ:'lyrics German translation' },
-    'it': { name:'イタリア語（Italiano）', short:'イタリア語', extQ:'lyrics Italian translation' },
-    'nl': { name:'オランダ語（Nederlands）', short:'オランダ語', extQ:'lyrics Dutch translation' },
-    'sv': { name:'スウェーデン語（Svenska）', short:'スウェーデン語', extQ:'lyrics Swedish translation' },
-    'no': { name:'ノルウェー語（Norsk）', short:'ノルウェー語', extQ:'lyrics Norwegian translation' },
-    'da': { name:'デンマーク語（Dansk）', short:'デンマーク語', extQ:'lyrics Danish translation' },
-    'fi': { name:'フィンランド語（Suomi）', short:'フィンランド語', extQ:'lyrics Finnish translation' },
-    'pl': { name:'ポーランド語（Polski）', short:'ポーランド語', extQ:'lyrics Polish translation' },
-    'cs': { name:'チェコ語（Čeština）', short:'チェコ語', extQ:'lyrics Czech translation' },
-    'hu': { name:'ハンガリー語（Magyar）', short:'ハンガリー語', extQ:'lyrics Hungarian translation' },
-    'ro': { name:'ルーマニア語（Română）', short:'ルーマニア語', extQ:'lyrics Romanian translation' },
-    'el': { name:'ギリシャ語（Ελληνικά）', short:'ギリシャ語', extQ:'lyrics Greek translation' },
-    'ru': { name:'ロシア語（Русский）', short:'ロシア語', extQ:'lyrics Russian translation' },
-    'uk': { name:'ウクライナ語（Українська）', short:'ウクライナ語', extQ:'lyrics Ukrainian translation' },
-    'tr': { name:'トルコ語（Türkçe）', short:'トルコ語', extQ:'lyrics Turkish translation' },
-    'ar': { name:'アラビア語（العربية）', short:'アラビア語', extQ:'lyrics Arabic translation' },
-    'he': { name:'ヘブライ語（עברית）', short:'ヘブライ語', extQ:'lyrics Hebrew translation' },
-    'fa': { name:'ペルシャ語（فارسی）', short:'ペルシャ語', extQ:'lyrics Persian translation' },
-    'hi': { name:'ヒンディー語（हिन्दी）', short:'ヒンディー語', extQ:'lyrics Hindi translation' },
-    'bn': { name:'ベンガル語（বাংলা）', short:'ベンガル語', extQ:'lyrics Bengali translation' },
-    'ur': { name:'ウルドゥー語（اردو）', short:'ウルドゥー語', extQ:'lyrics Urdu translation' },
-    'th': { name:'タイ語（ไทย）', short:'タイ語', extQ:'lyrics Thai translation' },
-    'vi': { name:'ベトナム語（Tiếng Việt）', short:'ベトナム語', extQ:'lyrics Vietnamese translation' },
-    'id': { name:'インドネシア語（Bahasa Indonesia）', short:'インドネシア語', extQ:'lyrics Indonesian translation' },
-    'ms': { name:'マレー語（Bahasa Melayu）', short:'マレー語', extQ:'lyrics Malay translation' },
-    'tl': { name:'フィリピン語（Filipino）', short:'フィリピン語', extQ:'lyrics Filipino translation' },
-    'sw': { name:'スワヒリ語（Kiswahili）', short:'スワヒリ語', extQ:'lyrics Swahili translation' },
-  };
-  function setExtLink(artist, title){
-    const tl = target();
-    $('#extLink').href = 'https://www.google.com/search?q=' + encodeURIComponent(`${artist} ${title} ${LANGS[tl].extQ}`);
-    $('#extLink').textContent = `ほかの人の${tl === 'ja' ? '和訳' : LANGS[tl].short + '訳'}を Google で探す`;
-  }
-  const target = () => LANGS[store.get('target','ja')] ? store.get('target','ja') : 'ja';
-  async function translateLines(artist, title){
-    const tl = target();
-    const cacheKey = 'tr_' + (tl === 'ja' ? '' : tl + '_') + (artist + '|' + title).toLowerCase();
-    const uniq = [...new Set(lines.map(l => l.en).filter(Boolean))];
-    let map = null;
-    try { map = JSON.parse(store.get(cacheKey, 'null')); } catch {}
-    if (!map) {
-      const prompt = `「${artist} - ${title}」の歌詞を、行ごとに自然な${LANGS[tl].name}に訳してください。
-- 歌詞の元の言語は何語でもかまいません（英語・スペイン語・日本語・韓国語など）
-- 直訳でなく、意味と雰囲気が伝わる歌詞らしい${LANGS[tl].name}で。スラングや比喩は意訳
-- 元の行がすでに${LANGS[tl].name}なら、その行はそのまま返す
-- 出力は入力と同じ ${uniq.length} 個の文字列からなる JSON 配列だけ
-
-入力:
-${JSON.stringify(uniq)}`;
-      const arr = parseJSON(await gemini([{ text: prompt }]));
-      map = {}; uniq.forEach((s, i) => map[s] = (arr[i] ?? '').toString());
-      store.set(cacheKey, JSON.stringify(map));
-    }
-    lines.forEach(l => l.ja = l.en ? (map[l.en] ?? '') : '');
-  }
-
-  // ---------- 表示 ----------
-  function render(){
-    $('#empty').style.display = lines.length ? 'none' : 'flex';
-    const box = $('#lyrics'); box.className = synced ? '' : 'plain';
-    box.innerHTML = lines.map((l, i) => {
-      const gap = !l.en;
-      const ja = gap ? '♪' : (l.ja === null ? '<span class="pending">翻訳中…</span>' : esc(l.ja));
-      return `<div class="ln${gap?' gap':''}${i===hereIdx?' here':''}"><div class="ja" dir="auto">${ja}</div>${gap?'':`<div class="en">${esc(l.en)}</div>`}</div>`;
-    }).join('');
-  }
-  async function keepAwake(){ try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {} }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lines.length) keepAwake(); });
-
-  async function loadLyrics(artist, title){
-    const key = (artist + '|' + cleanTitle(title)).toLowerCase();
-    $('#title').textContent = title; $('#artist').textContent = artist;
-    if (key === currentKey && lines.length) return true;
-    status('歌詞を探しています…');
-    const ly = await fetchLyrics(artist, title);
-    if (!ly || !ly.lines.length) { log('歌詞が見つからない:', artist, title); return false; }
-    return showLyrics(ly, artist, title, key);
-  }
-  function showLyrics(ly, artist, title, key){
-    $('#title').textContent = title; $('#artist').textContent = artist;
-    currentKey = key; lines = ly.lines; synced = ly.synced; hereIdx = -1;
-    document.body.classList.add('has-song');
-    setExtLink(artist, title);
-    $('#extLink').style.display = 'inline-block';
-    render(); keepAwake(); $('#stage').scrollTop = 0;
-    log(`歌詞取得: ${lines.length}行 / タイミング${synced ? 'あり' : 'なし'}`);
-    if (hasAI()) {
-      const run = (n) => translateLines(artist, title).then(() => { if (currentKey === key) { render(); status(''); } }).catch(e => {
-        log('和訳失敗:', e.message);
-        if (currentKey !== key) return;
-        if (n < 2) { status('和訳を再試行しています…'); setTimeout(() => run(n + 1), 4000 * (n + 1)); return; }
-        lines.forEach(l => { if (l.ja === null) l.ja = ''; }); render(); status(e.message + '（もう一度曲を選ぶと再試行します）');
-      });
-      run(0);
-    } else {
-      lines.forEach(l => l.ja = ''); render();
-      status('訳を出すには「設定」で Gemini のキーを入れてください（原文のまま表示中）');
-    }
-    return true;
-  }
-
-  // ---------- メイン ----------
-  // ---------- マイク許可 ----------
-  async function micState(){
-    try { return (await navigator.permissions.query({ name:'microphone' })).state; } catch { return 'unknown'; }
-  }
-  async function askMic(){
-    const st = await micState();
-    $('#micDenied').style.display = st === 'denied' ? 'block' : 'none';
-    $('#micAllow').style.display = st === 'denied' ? 'none' : '';
-    openSheet('micAsk');
-  }
-  $('#micAllow').onclick = async () => {
-    unlockAudio();
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio:true });
-      s.getTracks().forEach(t => t.stop());
-      store.set('micok', '1'); closeSheet('micAsk'); log('マイク許可 OK');
-      listen();
-    } catch (e) {
-      log('マイク許可 NG:', e.name);
-      $('#micDenied').style.display = 'block'; $('#micAllow').style.display = 'none';
-    }
-  };
-
-  async function listen(){
-    if (busy) return;
-    const st = await micState();
-    if (st === 'denied' || (st !== 'granted' && !store.get('micok')) || !navigator.mediaDevices) {
-      if (!navigator.mediaDevices) { status('このブラウザではマイクが使えません（https で開いているか確認）'); return; }
-      return askMic();
-    }
-    busy = true;
-    const btn = $('#listenBtn'); btn.disabled = true;
-    try {
-      if (!hasAI()) { loadSettings(); openSheet('settings'); throw new Error('曲を聴き取るには、設定で Gemini の API キーが必要です（曲名検索はキーなしで使えます）'); }
-      const sec = +store.get('clip2','6');
-      setListen(`聴いています…（${sec}秒）`, 'on'); status('');
-      const { wav, wavHQ, startWall, peak } = await recordClip(sec);
-      if (peak < 0.01) throw new Error('ほとんど音が拾えていません。音量を上げるか、スピーカーを近づけてください');
-      setListen('曲を探しています…', 'busy'); status('');
-
-      // まず AudD（音の指紋で照合・1〜2秒）。見つからなければ Gemini で歌詞を聴き取って推定
-      const t0 = performance.now();
-      const ad = await audd(wavHQ);
-      let gm = null;
-      if (!ad?.title) {
-        setListen('歌詞を聴き取っています…', 'busy');
-        gm = await geminiListen(wav).catch(e => { log(e.message); return { error: e.message }; });
-      }
-      log(`判別にかかった時間: ${((performance.now() - t0)/1000).toFixed(1)}秒`);
-      let artist = ad?.artist, title = ad?.title, ly = null;
-      const heardSegs = (gm?.segments || []).filter(x => words(x.text).length >= 2);
-      const heard = heardSegs.map(x => x.text).join(' / ');
-      // 聞き取った歌詞が、その曲の歌詞にどれだけ入っているか（0〜1）
-      const matchScore = lyr => {
-        let best = 0;
-        for (const seg of heardSegs) for (let i = 0; i < lyr.lines.length; i++)
-          best = Math.max(best, similarity(seg.text, lyr.lines[i].en), similarity(seg.text, lyr.lines[i].en + ' ' + (lyr.lines[i+1]?.en || '')));
-        return best;
-      };
-      // 候補を1つずつ歌詞データと突き合わせ、本当に一致した曲だけ採用する
-      const tryCandidates = async (cands, label) => {
-        for (const c of cands) {
-          if (!c?.title) continue;
-          const l = await fetchLyrics(c.artist || '', c.title);
-          if (!l?.lines.length) { log(`${label}: ${c.artist} - ${c.title} → 歌詞なし`); continue; }
-          const sc = matchScore(l);
-          log(`${label}: ${c.artist} - ${c.title} → 一致度 ${sc.toFixed(2)}`);
-          if (sc >= 0.35) return { artist: c.artist, title: c.title, ly: l };
-        }
-        return null;
-      };
-
-      if (title) {
-        status('歌詞を探しています…');
-        ly = await fetchLyrics(artist, title);
-        if (!ly?.lines.length) throw new Error(`「${artist} - ${title}」の歌詞が見つかりませんでした`);
-      } else if (heardSegs.length) {
-        setListen('歌詞から曲を照合しています…', 'busy');
-        // ① AI が挙げた候補を照合（追加の AI 呼び出しなし）
-        let hit = await tryCandidates(gm.candidates || [], '候補');
-        // ② 聞き取った歌詞だけを AI に見せて候補を挙げさせ、照合
-        if (!hit && words(heard).length >= 4) {
-          const c2 = await candidatesFromLyrics(heard).catch(e => { log('候補出し失敗:', e.message); return []; });
-          hit = await tryCandidates(c2, '歌詞から');
-        }
-        // ③ それでもだめなら Google 検索で探す（AI の回数に余裕があるときだけ動く）
-        if (!hit && words(heard).length >= 4) {
-          const g = await identifyByLyrics(heard).catch(e => { log('検索での特定失敗:', e.message); return null; });
-          if (g) hit = await tryCandidates([g], '検索');
-        }
-        if (hit) ({ artist, title, ly } = hit);
-      }
-      if (!ly) {
-        if (gm?.error) throw new Error(gm.error);
-        throw new Error(heard ? `曲を特定できませんでした（聞こえた歌詞: "${heard.slice(0,60)}"）。「曲名で検索」も使えます` : '歌声が聞き取れませんでした。歌っている部分で試してください');
-      }
-      showLyrics(ly, artist, title, (artist + '|' + cleanTitle(title)).toLowerCase());
-
-      // 再生位置を決める：AudD の timecode → 聞こえた歌詞と照合
-      let pos = null, how = '';
-      if (ad?.timecode && (ad.title || '').toLowerCase().includes(cleanTitle(title).toLowerCase().slice(0,8))) {
-        pos = ad.timecode.split(':').map(Number).reduce((a,v) => a*60+v, 0); how = 'AudD';
-      }
-      const est = estimatePosition(gm?.segments);
-      if (est !== null && (pos === null || Math.abs(est - pos) > 8)) { pos = est; how = '歌詞照合'; }
-      // 「今このあたり」に一度だけスクロール（その後は自由にスクロール）
-      if (synced && pos !== null) {
-        const now = pos + (performance.now() - startWall)/1000;
-        let idx = 0; lines.forEach((l, i) => { if (l.t <= now && l.en) idx = i; });
-        hereIdx = idx; render();
-        const el = $('#lyrics').children[idx];
-        if (el) { $('#stage').scrollTo({ top: Math.max(0, el.offsetTop - 80), behavior:'smooth' }); }
-        log(`今このあたり: ${now.toFixed(0)}秒付近（${how}）`);
-      }
-      status('');
-    } catch (e) {
-      log('エラー:', e.name, e.message);
-      if (e.name === 'NotAllowedError') { store.set('micok', ''); status('マイクが許可されていません'); setTimeout(askMic, 0); }
-      else if (e instanceof TypeError && /fetch/i.test(e.message)) status('通信に失敗しました。ネット接続を確認してください');
-      else status(e.message);
-    } finally {
-      busy = false; btn.disabled = false;
-      setListen('', '');
-      $('#meter').style.display = 'none';
-    }
-  }
-  function setListen(text, state){
-    $('#listenLabel').textContent = text;
-    const b = $('#listenBtn'); b.classList.toggle('on', state === 'on'); b.classList.toggle('busy', state === 'busy');
-  }
-  $('#listenBtn').onclick = () => { unlockAudio(); listen(); };
-
-
-  // ---------- 曲名検索（曲名だけでOK） ----------
-  async function lrcSearch(q){
-    const r = await fetchT('https://lrclib.net/api/search?' + new URLSearchParams({ q }), {}, 20000);
-    if (!r.ok) throw new Error('歌詞サーバーエラー ' + r.status);
-    const list = await r.json();
-    const seen = new Set(), out = [];
-    for (const d of list) {
-      if (!d.syncedLyrics && !d.plainLyrics) continue;
-      const k = (d.artistName + '|' + d.trackName).toLowerCase();
-      if (seen.has(k)) continue; seen.add(k); out.push(d);
-    }
-    // タイミング付きを優先
-    return out.sort((a,b) => (!!b.syncedLyrics) - (!!a.syncedLyrics)).slice(0, 10);
-  }
-  const lrcToItem = d => ({ title: d.trackName, artist: d.artistName, album: d.albumName || '', duration: d.duration || 0, cover: '', lrc: d });
-  // 人気順の曲リスト（中継サーバー経由で Deezer / iTunes）→ 取れなければ歌詞DBを直接検索
-  async function searchTracks(q){
-    if (SERVER) {
-      try {
-        const r = await fetchT(SERVER + '/search?' + new URLSearchParams({ q }), {}, 12000);
-        const j = await r.json();
-        log(`人気順検索(${j.source || '-'})「${q}」: ${(j.items || []).length}件`);
-        if (j.items?.length) return j.items;
-      } catch (e) { log('人気順検索 失敗:', e.message); }
-    }
-    return (await lrcSearch(q)).map(lrcToItem);
-  }
-  function showResults(list, note){
-    const box = $('#results');
-    if (!list.length) { box.innerHTML = `<div class="hint">${note || '見つかりませんでした。英語のつづりでも試してみてください'}</div>`; return; }
-    box.innerHTML = (note ? `<div class="hint">${esc(note)}</div>` : '') + list.map((d, i) =>
-      `<button class="res" data-i="${i}">
-        ${d.cover ? `<img src="${esc(d.cover)}" alt="">` : ''}
-        <span style="flex:1;min-width:0"><b>${esc(d.title)}</b><small>${esc(d.artist)}</small></span>
-        ${d.lrc ? `<span class="tag${d.lrc.syncedLyrics ? ' sync' : ''}">${d.lrc.syncedLyrics ? 'タイミング付き' : '歌詞のみ'}</span>` : ''}
-      </button>`).join('');
-    box.querySelectorAll('.res').forEach(b => b.onclick = async () => {
-      const d = list[+b.dataset.i];
-      hideResults(); $('#q').blur();
-      log(`検索から選択: ${d.artist} - ${d.title}`);
-      const key = (d.artist + '|' + cleanTitle(d.title)).toLowerCase();
-      let ly = d.lrc ? pack(d.lrc) : null;
-      if (!ly) {
-        $('#title').textContent = d.title; $('#artist').textContent = d.artist;
-        status('歌詞を探しています…');
-        ly = await fetchLyrics(d.artist, d.title, d.duration);
-      }
-      if (!ly || !ly.lines.length) { status(`「${d.title}」の歌詞が見つかりませんでした`); return; }
-      showLyrics(ly, d.artist, d.title, key);
-      status('');
-    });
-  }
-  const hideResults = () => { $('#results').innerHTML = ''; };
-  let searchSeq = 0, typeTimer = null;
-  // allowAI: Enter を押したときだけ、見つからなければ AI で曲名を直して探し直す
-  async function doSearch(q, allowAI){
-    const my = ++searchSeq;
-    if (!q) return hideResults();
-    if (allowAI || !$('#results').innerHTML) $('#results').innerHTML = '<div class="hint">探しています…</div>';
-    try {
-      let list = await searchTracks(q);
-      if (my !== searchSeq) return;
-      if (!list.length && allowAI && hasAI()) {
-        // 日本語やうろ覚えの曲名を、AI に正式な英語タイトルへ直してもらう
-        const g = parseJSON(await gemini([{ text: `次の入力は曲（洋楽・K-POP・ラテンなど）を探すための検索語です（日本語・カタカナ・うろ覚えの可能性あり）。最も当てはまる曲の正式な曲名とアーティスト（元の表記）を JSON {"title":"","artist":""} だけで返してください。\n入力: ${q}` }], true, ['gemini-3.5-flash-lite']));
-        log('AI による言い換え:', g);
-        if (g.title) {
-          list = await searchTracks(`${g.title} ${g.artist || ''}`.trim());
-          if (my !== searchSeq) return;
-          return showResults(list, list.length ? `「${g.title}${g.artist ? ' / ' + g.artist : ''}」で検索しました` : '');
-        }
-      }
-      showResults(list, list.length ? '' : (allowAI ? '' : '見つかりません。Enter で詳しく探します'));
-    } catch (err) {
-      log('検索エラー:', err.message);
-      if (my === searchSeq) showResults([], '検索に失敗しました（' + esc(err.message) + '）。通信状況を確認してください');
-    }
-  }
-  $('#searchForm').onsubmit = e => { e.preventDefault(); clearTimeout(typeTimer); doSearch($('#q').value.trim(), true); };
-  $('#q').addEventListener('input', () => {
-    const q = $('#q').value.trim();
-    $('#searchForm').classList.toggle('typed', !!q);
-    clearTimeout(typeTimer);
-    if (!q) { searchSeq++; return hideResults(); }
-    typeTimer = setTimeout(() => doSearch(q, false), 350);
+// PDF：pdf.js を必要なときだけ読み込む（メインスレッドで動かす）
+const PDFJS = new URLSearchParams(location.search).has("localpdf") ? "./vendor/" : "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const loadScript = (src) => new Promise((ok, ng) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = ng; document.head.appendChild(el); });
+let pdfReady = null;
+function loadPdfjs() {
+  if (!pdfReady) pdfReady = loadScript(PDFJS + "pdf.worker.min.js").then(() => loadScript(PDFJS + "pdf.min.js")).then(() => {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
   });
-  $('#q').addEventListener('focus', () => { const q = $('#q').value.trim(); if (q && !$('#results').innerHTML) doSearch(q, false); });
-  $('#clearQ').onclick = () => { $('#q').value = ''; $('#searchForm').classList.remove('typed'); searchSeq++; hideResults(); $('#q').focus(); };
-  document.addEventListener('click', e => { if (!$('#finder').contains(e.target)) hideResults(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideResults(); $('#q').blur(); } });
+  return pdfReady;
+}
+$("pdf").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  showImport(`<div class="muted">「${esc(file.name)}」を読み取っています…</div>`);
+  try {
+    if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { applyExtract(await file.text(), file.name); return; }
+    await loadPdfjs();
+    const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    let text = "";
+    for (let i = 1; i <= Math.min(pdf.numPages, 60); i++) {
+      const page = await pdf.getPage(i);
+      const c = await page.getTextContent();
+      text += c.items.map((it) => it.str).join(" ") + "\n";
+    }
+    applyExtract(text, file.name);
+  } catch (err) {
+    console.error(err);
+    showImport(`<div class="warn">このファイルは読み取れませんでした。説明文を貼り付けてください。</div>`);
+  }
+});
 
-  $('#targetLang').value = target();
-  $('#targetLang').onchange = () => {
-    store.set('target', $('#targetLang').value);
-    log('訳す言語: ' + LANGS[target()].name);
-    if (!lines.length || !hasAI()) return;
-    const artist = $('#artist').textContent, title = $('#title').textContent;
-    setExtLink(artist, title);
-    lines.forEach(l => { if (l.en) l.ja = null; }); render(); status('訳し直しています…');
-    translateLines(artist, title).then(() => { render(); status(''); }).catch(e => { lines.forEach(l => { if (l.ja === null) l.ja = ''; }); render(); status(e.message); });
+// ============================================================
+// あなたへの提案（ルールで決める）
+// ============================================================
+function recommend(inp) {
+  const reasons = [];
+  let key;
+  if (inp.form === "kojin") { key = "kojin"; reasons.push("個人事業で始めると決めている"); }
+  else if (inp.form === "kaisha") { key = inp.future === "grow" || inp.team !== "team" ? "kabu" : "godo"; reasons.push("会社を作ると決めている"); }
+  else if (inp.future === "grow") { key = "kabu"; reasons.push("投資を受けて大きくしたいなら、株式会社が基本（株を渡して出資してもらう仕組みがある）"); }
+  else if (inp.team === "team") { key = "godo"; reasons.push("仲間とお金を出し合うなら、会社にすると持ち分がはっきりする", "合同会社は株式会社より安く作れる（法定費用 約6万円〜）"); }
+  else { key = "kojin"; reasons.push("一人で小さく始めるなら、開業届だけで費用0円で始められる", "売上が育ってから会社にしても遅くない"); }
+  if (key === "kojin" && inp.muni === "kyoto" && inp.social !== "no") reasons.push("京都市のIMPACT FLOW KYOTOに出したくなったら、会社にする必要がある");
+  if (key !== "kojin") reasons.push("創業塾の証明書を先にもらうと、登録免許税が半分になる（株式会社は最低7.5万円、合同会社は最低3万円）");
+  const label = { kojin: "個人事業で始める", godo: "合同会社を作る", kabu: "株式会社を作る" }[key];
+  const cost = { kojin: "開業届は無料", godo: "法定費用 約6万円〜（証明書があれば登録免許税は最低3万円）", kabu: "法定費用 約20万円〜（証明書があれば登録免許税は最低7.5万円）" }[key];
+  return { key, label, cost, reasons, formKey: key === "kojin" ? "kojin" : "kaisha" };
+}
+
+function subsidyRows(inp, M) {
+  const P = DATA.programs, F = DATA.fit;
+  const PF = DATA.prefs[M.pref] || DATA.prefs.kyoto;
+  const keys = [...(PF.program ? [PF.program] : []), ...(M.local.includes("impact_flow") ? ["impact_flow"] : []), "jizoku_sogyo", ...M.local.filter((k) => !["impact_flow", "degg"].includes(k))];
+  const icon = { ok: "✅対象", part: "△一部", q: "❓要確認", ng: "❌対象外" };
+  return keys.filter((k) => F[k]).map((k) => {
+    const p = P[k], f = F[k];
+    const flags = [];
+    let blocked = false;
+    if (f.social && inp.social === "no") { flags.push("地域・社会の課題を解決する事業であることが条件"); blocked = ["pref_kigyo", "shiga_kigyo", "nara_kigyo"].includes(k); }
+    if (f.company && inp.form === "kojin") flags.push("会社を作らないと使えない");
+    if (f.afterOpen) flags.push("開業してから1年以内に申し込む");
+    if (f.good && !f.good.includes(inp.type)) flags.push("この事業の種類だと、審査で「世界に広げられるか」を強く問われる");
+    const cap = inp.place === "shop" && f.capShop ? f.capShop : f.cap;
+    const est = inp.budget != null && f.rate ? Math.min(Math.floor(inp.budget * f.rate), cap) + (f.bonus || 0) : null;
+    if (f.loan) flags.push("融資（借入）を受けることが条件");
+    if (f.bonusNote) flags.push(f.bonusNote);
+    const covers = inp.uses.map((u) => ({ u, v: f.covers[u] || "q" }));
+    const ngCount = covers.filter((c) => c.v === "ng").length;
+    const score = (blocked ? -1000 : 0) + (est || 0) - ngCount * 30 - (flags.length ? 5 : 0);
+    return { k, p, f, est, cap, covers, flags, score, icon };
+  }).sort((a, b) => b.score - a.score);
+}
+
+function moneyWarnings(inp) {
+  const w = [];
+  if (inp.sales != null) {
+    const shotoku = Math.max(0, inp.sales - (inp.cost || 0));
+    w.push(`見込みの所得（売上−経費）は${shotoku}万円です。`);
+    if (inp.age === "19-22") {
+      if (shotoku > 123) w.push("所得が123万円を超えると、親は扶養の控除を受けられなくなります。親と相談してください。");
+      else if (shotoku > 62) w.push("所得が62万円を超えるので、親の控除は「特定親族特別控除」になり、少し減ります（123万円まではゼロにはならない）。");
+      if (inp.sales >= 150) w.push("年間収入が150万円以上だと、親の健康保険の扶養から外れる可能性があります（売上で見るか所得で見るかは保険で違うので、親の勤務先の健康保険に確認）。");
+    } else if (inp.age === "u19" || inp.age === "23") {
+      if (shotoku > 62) w.push("所得が62万円を超えると、親の扶養控除の対象から外れます。");
+      if (inp.sales >= 130) w.push("年間収入が130万円以上だと、親の健康保険の扶養から外れる可能性があります（親の勤務先の健康保険に確認）。");
+    }
+    if (shotoku > 128) w.push("所得が128万円を超えると、国民年金の学生納付特例が使えなくなることがあります（扶養家族がいなければ）。");
+  }
+  return w;
+}
+
+function renderProposal(rec, inp, { M }) {
+  const rows = subsidyRows(inp, M);
+  const notes = [];
+  if (inp.stage === "sales") notes.push("もう売上があるなら、開業届（開業から1か月以内）を出しているか確認してください。開業後1年以内なら、国の持続化補助金〈創業型〉が今すぐ使えるかもしれません。");
+  if (inp.place === "shop") notes.push("お店を開くなら、物件の契約より前に補助金の相談を。交付が決まる前の契約・支払いは補助金の対象外です。飲食店は保健所の営業許可も必要です。");
+  if (inp.place === "desk" && inp.univ === "doshisha") notes.push("作業場所は、同志社のD-Base（無料・登記もできる）がまず候補です。");
+  if (inp.uses.includes("rent") && !rows.some((r) => r.covers.some((c) => c.u === "rent" && c.v === "ok"))) notes.push("家賃が対象になる補助金は少ないので、大学のインキュベーション施設など、安い場所も考えてください。");
+  if (inp.team === "team") notes.push("仲間と始めるなら、誰がいくら出すか、株や利益をどう分けるか、抜けるときどうするかを、最初に書面で決めておきましょう。");
+  if (inp.type === "research") notes.push("大学の研究成果や設備を使う事業なら、大学の産学連携の窓口に、知的財産（特許など）の扱いを先に相談してください。");
+  if (inp.uses.includes("hire") && M.pref === "kyoto") notes.push("人を雇う費用が対象になるのは、ここでは京都府の起業支援補助金が中心です（京都市の補助金は一部だけ）。");
+  if (M.pref === "hyogo" && inp.age !== "23") notes.push("兵庫県の起業家支援事業には、30歳以下向けの「若者枠」があります（キャッシュレス決済・Web予約・ネット販売などデジタルを使う事業が条件）。");
+  if (M.pref === "osaka") notes.push("大阪府には京都府のような府全体の起業補助金はありませんが、市の補助金と、大阪府の創業向け融資（若者は金利が低くなる）があります。");
+  if (!inp.uses.length) notes.push("「お金を何に使いたいか」を選ぶと、補助金ごとに使い道が対象になるかを判定できます。");
+  if (inp.budget == null) notes.push("「必要なお金」を入れると、補助金ごとにもらえる見込み額を計算します。");
+  const mw = moneyWarnings(inp);
+
+  $("proposal").innerHTML = `<div class="card prop">
+    <h2>あなたへの提案</h2>
+    <div class="muted">${esc(DATA.types[inp.type])}${inp.budget != null ? `・必要なお金 ${inp.budget}万円` : ""}${inp.uses.length ? `・使い道：${inp.uses.map((u) => DATA.uses[u]).join("、")}` : ""}</div>
+
+    <h3>始め方</h3>
+    <div class="rec">${esc(rec.label)}</div>
+    <div class="muted">${esc(rec.cost)}</div>
+    <ul class="small">${rec.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+
+    <h3>使えそうな補助金（合う順）</h3>
+    ${rows.map((r) => `<div class="sub-card">
+      <div class="top"><b>${esc(r.p.name)}</b><span class="amt">${r.est != null ? `${r.est}万円<small>最大の見込み</small>` : "—"}</span></div>
+      <div class="muted">${esc(r.p.amount)}${r.est != null ? `／${inp.budget}万円がすべて対象なら最大${r.est}万円` : ""}</div>
+      ${r.covers.length ? `<div class="uses-row">${r.covers.map((c) => `<span>${esc(DATA.uses[c.u])} ${r.icon[c.v]}</span>`).join("")}</div>` : ""}
+      <div class="muted" style="font-size:12px">対象経費：${esc(r.f.coverNote)}</div>
+      ${r.flags.map((f) => `<div class="flag">⚠ ${esc(f)}</div>`).join("")}
+      ${storyCount(r.k) ? `<div class="muted">この制度を使った先輩：${storyCount(r.k)}人（「先輩の実例」タブ）</div>` : ""}
+      <div class="src"><a href="${esc(r.p.url)}" target="_blank" rel="noopener">公式情報</a>・${esc(r.p.season)}</div>
+      ${isStale(r.p.checked) ? `<div class="warn" style="font-size:13px">⚠ ${staleNote}</div>` : ""}
+    </div>`).join("")}
+
+    ${mw.length ? `<h3>お金と扶養のこと</h3><ul class="small">${mw.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><div class="muted">くわしくは「学生の注意点」タブを見てください。</div>` : ""}
+    ${notes.length ? `<h3>気をつけること</h3><ul class="small">${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <p class="muted">見込み額は「使うお金がすべて補助の対象になった場合」の最大額です。実際は対象になる経費だけで計算され、審査もあります。同じ経費に2つの補助金は使えないので、複数使うときは経費を分けます。</p>
+  </div>`;
+}
+
+// ---------- タブ ----------
+const TABS = { guide: "t-guide", sheet: "t-sheet", cal: "t-cal", tips: "t-tips", story: "t-story" };
+function showTab(k) {
+  for (const [name, id] of Object.entries(TABS)) {
+    $(id).setAttribute("aria-selected", String(name === k));
+    $("p-" + name).classList.toggle("hidden", name !== k);
+  }
+}
+for (const [name, id] of Object.entries(TABS)) $(id).addEventListener("click", () => { showTab(name); try { history.replaceState(null, "", "#" + name); } catch {} });
+const initTab = location.hash.slice(1);
+if (TABS[initTab]) showTab(initTab);
+
+// ---------- カレンダー（今月から12か月）----------
+let calAll = false;
+function renderCal() {
+  const CU = $("univ").value, CMk = $("muni").value, CM = DATA.municipalities[CMk];
+  const related = (r) => { const f = r.for; if (calAll || !f || !CM) return true;
+    if (f.pref) return CM.pref === f.pref; if (f.sem) return CM.seminars.includes(f.sem) || (CM.calSems || []).includes(f.sem);
+    if (f.prog) return CM.local.includes(f.prog); if (f.univ) return CU === f.univ; return true; };
+  // 今月から12か月分
+  const months = Array.from({ length: 12 }, (_, i) => new Date(TODAY.getFullYear(), TODAY.getMonth() + i, 1));
+  const fy = (dt) => (dt.getMonth() >= 3 ? dt.getFullYear() : dt.getFullYear() - 1); // 年度
+  const FY_NOW = 2026; // r8 の日程がある年度（令和8年度）
+  // その月の状態： "on"=日程決定（受付中・開催中・これから） / "est"=例年からの見込み / ""=なし
+  const state = (r, mDate) => {
+    const y = mDate.getFullYear(), m = mDate.getMonth() + 1;
+    const mEnd = new Date(y, m, 0);
+    if (r.r8 && fy(mDate) === FY_NOW) {
+      const s = d(r.r8[0]), e = d(r.r8[1]);
+      // 創業塾は始まってしまうと途中から参加できないので、開始前のものだけ
+      if (r.seminar && s < TODAY) return "";
+      return e >= TODAY && s <= mEnd && e >= mDate ? "on" : "";
+    }
+    if (fy(mDate) === FY_NOW && r.r8) return "";
+    return r.months.includes(m) ? "est" : "";
   };
-  if (SERVER) { $('#serverNote').style.display = 'block'; $('#keyArea').classList.add('hidden'); }
-  loadSettings();
-  log('起動: ' + (SERVER ? 'サーバー経由 ' : 'キー直接 ') + navigator.userAgent);
-  if (!hasAI()) status('曲名で探すのはそのまま使えます。聴き取りと和訳には、設定で Gemini キーが必要です');
-  if (SERVER) fetchT(SERVER + '/ping', {}, 10000).then(r => r.json()).then(j => {
-    log('中継サーバー:', j);
-    if (!j.version) status('中継サーバーが古いままです。Cloudflare で最新の worker.js をデプロイしてください');
-    else if (!j.gemini_key) status('中継サーバーに GEMINI_KEY が入っていません');
-  }).catch(e => { log('中継サーバーに接続できない:', e.message); status('中継サーバーにつながりません（' + e.message + '）。Cloudflare の worker.js を最新にしてデプロイしてください'); });
-  fetchT('https://lrclib.net/api/search?q=test', {}, 10000).then(r => log('歌詞サーバー: ' + r.status)).catch(e => log('歌詞サーバーに接続できない:', e.message));
+  const rows = [];
+  DATA.calendar.groups.forEach((g, gi) => g.rows.forEach((r0) => {
+    if (!related(r0)) return;
+    const r = { ...r0, seminar: gi === 1 };
+    const st = months.map((md) => state(r, md));
+    const first = st.findIndex((x) => x);
+    if (first < 0) return; // 1年以内に予定がないものは出さない
+    let next;
+    if (st[first] === "on") {
+      const e = d(r.r8[1]);
+      const sd = d(r.r8[0]);
+      next = sd <= TODAY ? `${gi === 0 ? "受付中" : "期間中"}（〜${e.getMonth() + 1}月${e.getDate()}日）` : `${sd.getMonth() + 1}月${sd.getDate()}日から（日程決定）`;
+    } else next = `次は${months[first].getFullYear()}年${months[first].getMonth() + 1}月ごろ（見込み）`;
+    rows.push({ r, gi, st, first, next, group: g.title });
+  }));
+  rows.sort((a, b) => a.first - b.first || (b.st[a.first] === "on") - (a.st[a.first] === "on"));
+  const soon = rows.filter((x) => x.first <= 2);
+  const label = (md, i) => (i === 0 || md.getMonth() === 0 ? `${String(md.getFullYear()).slice(2)}/${md.getMonth() + 1}` : `${md.getMonth() + 1}月`);
+  let h0 = isStale(DATA.calendar.checked) ? `<div class="warn">⚠ 年度が変わったので、このカレンダーの日程は古いかもしれません（確認日 ${esc(DATA.calendar.checked)}）。各制度のリンク先で今年度の日程を確認してください。</div>` : "";
+  let h = calAll
+    ? `<p class="small" style="margin:0 0 6px">すべての大学・場所の制度と創業塾を出しています。</p>`
+    : `<p class="small" style="margin:0 0 6px"><b>${esc(DATA.universities[CU]?.name || "")}・${esc(CM?.name || "")}</b>に関係するものと、国の制度だけを出しています（「提案と道案内」で選んだ大学と場所）。</p>`;
+  h = h0 + h;
+  h += `<button type="button" class="ghost" id="cal-toggle" style="margin:0 0 10px">${calAll ? "関係あるものだけにする" : "すべて表示する"}</button>`;
+  h += soon.length ? `<div class="soon"><b>今〜3か月以内に動けるもの</b><ul class="small">${soon.map((x) => `<li>${esc(x.r.name)}：${esc(x.next)}</li>`).join("")}</ul></div>` : "";
+  h += `<div class="cal"><table><thead><tr><th class="n">制度・講座（近い順）</th>${months.map((md, i) => `<th class="${i === 0 ? "now" : ""}">${label(md, i)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const x of rows) {
+    const name = x.r.url ? `<a href="${esc(x.r.url)}" target="_blank" rel="noopener">${esc(x.r.name)}</a>` : esc(x.r.name);
+    h += `<tr><td class="n">${name}<div class="muted" style="font-size:11px">${esc(x.next)}</div></td>${x.st.map((v, i) => `<td class="m ${v ? v + " g" + x.gi : ""} ${i === 0 ? "now" : ""}" title="${esc(x.r.note)}"></td>`).join("")}</tr>`;
+  }
+  $("cal").innerHTML = h + "</tbody></table></div>";
+  $("cal-toggle").addEventListener("click", () => { calAll = !calAll; renderCal(); });
+  $("cal-foot").textContent = `${DATA.calendar.footnote}（確認日 ${DATA.calendar.checked}）`;
+}
+renderCal();
+$("univ").addEventListener("change", renderCal);
+$("muni").addEventListener("change", renderCal);
+
+// ---------- 学生の注意点 ----------
+(function renderTips() {
+  $("tips-disc").textContent = DATA.tips.disclaimer;
+  $("tips").innerHTML = DATA.tips.items.map((t) => `<article class="card tip">
+    <h3>${esc(t.title)}</h3>
+    <div style="font-size:15px">${esc(t.body)}</div>
+    <div class="say">${esc(t.point)}</div>
+    ${t.url ? `<div class="src"><a href="${esc(t.url)}" target="_blank" rel="noopener">出典を見る</a>・確認日 ${esc(DATA.tips.checked)}</div>` : ""}
+  </article>`).join("");
 })();
+
+// ---------- 先輩の実例 ----------
+(function renderStories() {
+  const list = DATA.stories || [];
+  if (!list.length) {
+    $("stories").innerHTML = `<div class="card empty"><b>まだ実例はありません</b>
+      <p class="muted">関西で、創業塾や補助金を使って起業した学生の話を集めています。<br>載せる内容：大学・事業・使った制度・つまずいたこと・後輩へのひとこと</p>
+      ${DATA.storiesContact ? `<p><a href="${esc(DATA.storiesContact)}" target="_blank" rel="noopener">体験を教えてくれる人はこちら</a></p>` : `<p class="muted">募集の窓口は準備中です。</p>`}</div>`;
+    return;
+  }
+  $("stories").innerHTML = list.map((x) => `<article class="card story">
+    <div class="who">${esc(x.name)}<span class="muted">（${esc(x.univ)}・${esc(x.year)}・${esc(x.muni)}）</span></div>
+    <div>${esc(x.business)}</div>
+    <div class="uses-row">${(x.programs || []).map((k) => `<span>${esc(DATA.programs[k]?.name || k)}</span>`).join("")}${x.seminar ? `<span>${esc(x.seminar)}</span>` : ""}</div>
+    ${x.hard ? `<div class="muted">つまずいたこと：${esc(x.hard)}</div>` : ""}
+    ${x.comment ? `<q>${esc(x.comment)}</q>` : ""}
+    ${x.link && /^https?:\/\//.test(x.link) ? `<div class="src"><a href="${esc(x.link)}" target="_blank" rel="noopener">本人のページ</a></div>` : ""}
+  </article>`).join("");
+})();
+const storyCount = (k) => (DATA.stories || []).filter((x) => (x.programs || []).includes(k)).length;
+
+// ---------- 申請の準備シート（本人の言葉のまま保存。サイトは文章を作らない） ----------
+const SHEET_KEY = "kyoto-kigyo-sheet";
+let sheetVals = {};
+try { sheetVals = JSON.parse(localStorage.getItem(SHEET_KEY) || "{}") || {}; } catch { sheetVals = {}; }
+function sheetProgress() {
+  const n = DATA.sheet.items.filter((it) => (sheetVals[it.id] || "").trim()).length;
+  const t = DATA.sheet.items.length;
+  const pr = document.getElementById("sheet-prog"); if (pr) pr.textContent = `${n} / ${t} マス`;
+  const bar = document.getElementById("sheet-bar"); if (bar) bar.style.width = `${Math.round((n / t) * 100)}%`;
+}
+const curMuni = () => sheetMuni();
+function qText(it) { const m = curMuni(); return it.id === "xp" && m ? `なぜ${m}でやるのか？` : it.q; }
+function sheetCell(it) {
+  const v = sheetVals[it.id] || "";
+  return `<div class="cell b${it.no}${v.trim() ? " done" : ""}" id="cell-${it.id}">
+    <div class="hd"><i class="n">${esc(it.no)}</i><b>${esc(it.title)}</b></div>
+    <span class="qq">${esc(qText(it))}</span>
+    <textarea id="sh-${it.id}" data-k="${it.id}" aria-label="${esc(it.no + " " + it.title)}">${esc(v)}</textarea>
+  </div>`;
+}
+function sheetPrefInfo() { const m = DATA.municipalities[$("muni") && $("muni").value]; return DATA.sheetPref[(m && m.pref) || "kyoto"]; }
+function sheetUses(it) {
+  const SP = sheetPrefInfo(), m = DATA.municipalities[$("muni") && $("muni").value];
+  const name = { "ア": "社会性", "イ": "事業性", "ウ": "必要性", "エ": "デジタル技術の活用" };
+  const out = [];
+  for (const u of it.use) {
+    const mt = u.match(/^府：([アイウエ]) ([^（]+)(（.*）)?$/);
+    if (mt) { if (!SP) continue; out.push(SP.label === "京都府" ? `京都府：${mt[1]} ${mt[2]}${mt[3] || ""}` : `${SP.label}：${name[mt[1]]}`); continue; }
+    if (u.startsWith("京都市 IMPACT") && !(m && m.local.includes("impact_flow"))) continue;
+    out.push(u);
+  }
+  return [...new Set(out)];
+}
+function sheetMuni() { const m = DATA.municipalities[$("muni") && $("muni").value]; return m && m.name; }
+function showHelper(id) {
+  const it = DATA.sheet.items.find((x) => x.id === id); if (!it) return;
+  $("helper").innerHTML = `<b>${esc(it.no)}. ${esc(it.title)}</b>　${esc(qText(it))}
+    <div style="margin-top:4px">${esc(it.hint)}</div>
+    <div class="ex">記入例：${esc(it.ex)}</div>
+    <div class="uses">${sheetUses(it).map((u) => `<span>${esc(u)} で使う</span>`).join("")}</div>`;
+}
+function renderSheet() {
+  const S = DATA.sheet;
+  const canvas = ["c8","c7","c6","c2","c4","c3","c1","c9","c5"].map((k) => S.items.find((x) => x.id === k));
+  const extra = S.items.filter((x) => x.id[0] === "x");
+  $("sheet").innerHTML = `<div class="sheet-head"><h2>申請の準備シート</h2><span class="prog" id="sheet-prog"></span></div>
+    <div class="bar"><i id="sheet-bar"></i></div>
+    <p style="margin:8px 0 0"><b>商工会や窓口に持っていく材料を整理するために、これを埋めてみましょう。</b>マスに直接書き込めます。書き終わったら、そのままコピーかPDFで持っていけます。</p>
+    <p class="sec-label">ビジネスモデルキャンバス</p>
+    <p class="muted" style="margin:4px 0 0;font-size:13px">事業の仕組みを9つのマスで1枚にまとめる型です。右半分が「お客さん側（誰に・どう届けて・どう稼ぐか）」、左半分が「自分側（何を使って・誰と・いくらかけて作るか）」、真ん中が届ける価値。<b>1と2から先に</b>、できるだけ具体的に。スマホでは表を横にスクロールできます。</p>
+    <div class="bmc-wrap"><div class="bmc" id="bmc">${canvas.map(sheetCell).join("")}</div></div>
+    <div class="helper" id="helper"></div>
+    <p class="sec-label">申請でさらに聞かれること</p>
+    <div class="bmc extra" style="margin-top:8px">${extra.map(sheetCell).join("")}</div>
+    <div class="btns2"><button type="button" class="ghost" id="copy-sheet">コピー</button><button type="button" class="ghost" id="pdf-sheet">PDFで保存</button></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">書いた内容はこの端末だけに保存されます。サイトが文章を作ったり送ったりはしません。</p>
+    <p class="src" style="margin-top:8px">「で使う」の出典：${(() => { const SP = sheetPrefInfo(); return SP ? `<a href="${SP.src}" target="_blank" rel="noopener">${esc(SP.srcName)}</a>／` : ""; })()}<a href="${S.sources.jizoku}" target="_blank" rel="noopener">持続化補助金〈創業型〉（経営計画書・経費明細）</a></p>`;
+  showHelper("c1");
+  $("sheet").querySelectorAll("textarea").forEach((ta) => {
+    ta.addEventListener("focus", () => showHelper(ta.dataset.k));
+    ta.addEventListener("input", () => {
+      sheetVals[ta.dataset.k] = ta.value;
+      try { localStorage.setItem(SHEET_KEY, JSON.stringify(sheetVals)); } catch {}
+      $("cell-" + ta.dataset.k).classList.toggle("done", !!ta.value.trim());
+      sheetProgress();
+      if (lastMemo) memoText = lastMemo();
+    });
+  });
+  $("copy-sheet").addEventListener("click", async () => {
+    const t = sheetMemo().join("\n").trim() || "（まだ何も書いていません）";
+    const btn = $("copy-sheet");
+    try { await navigator.clipboard.writeText(t); btn.textContent = "コピーしました"; } catch { btn.textContent = "コピーできませんでした"; }
+    setTimeout(() => (btn.textContent = "コピー"), 2500);
+  });
+  $("pdf-sheet").addEventListener("click", sheetPdf);
+  sheetProgress();
+}
+const LIB = new URLSearchParams(location.search).has("localpdf") ? { h: "./vendor/html2canvas.min.js", j: "./vendor/jspdf.umd.min.js" }
+  : { h: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", j: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" };
+async function sheetPdf() {
+  const btn = $("pdf-sheet"); btn.textContent = "作っています…"; btn.disabled = true;
+  try {
+    if (!window.html2canvas) await loadScript(LIB.h);
+    if (!window.jspdf) await loadScript(LIB.j);
+    const I = DATA.sheet.items, cell = (it) => { const v = (sheetVals[it.id] || "").trim();
+      return `<div class="c b${it.no}"><div class="t"><i>${esc(it.no)}</i>${esc(it.title)}</div><div class="v${v ? "" : " e"}">${v ? esc(v) : esc(qText(it))}</div></div>`; };
+    const d = new Date(), M = curMuni();
+    const el = document.createElement("div"); el.id = "paper";
+    el.innerHTML = `<h1>申請の準備シート（ビジネスモデルキャンバス）</h1>
+      <div class="meta">${M ? esc(M) + "で開業予定／" : ""}${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 作成／関西 学生起業ナビ</div>
+      <div class="g">${["c8","c7","c6","c2","c4","c3","c1","c9","c5"].map((k) => cell(I.find((x) => x.id === k))).join("")}</div>
+      <div class="g x">${I.filter((x) => x.id[0] === "x").map(cell).join("")}</div>`;
+    document.body.appendChild(el);
+    const cv = await window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
+    el.remove();
+    const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const w = 297, h = Math.min(210, (cv.height * w) / cv.width);
+    pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, w, h);
+    pdf.save("申請の準備シート.pdf");
+    btn.textContent = "保存しました";
+  } catch (e) { btn.textContent = "保存できませんでした"; }
+  btn.disabled = false; setTimeout(() => (btn.textContent = "PDFで保存"), 2500);
+}
+function sheetMemo() {
+  const filled = DATA.sheet.items.filter((it) => (sheetVals[it.id] || "").trim());
+  if (!filled.length) return [];
+  const out = ["", "【申請の準備シート】"];
+  for (const it of filled) out.push(`${it.no}. ${it.title}`, ...sheetVals[it.id].trim().split("\n").map((l) => "   " + l));
+  const empty = DATA.sheet.items.filter((it) => !(sheetVals[it.id] || "").trim());
+  if (empty.length) out.push("", "まだ書けていないマス：" + empty.map((it) => it.title).join("、"));
+  return out;
+}
+let lastMemo = null;
+renderSheet();
+$("muni").addEventListener("change", () => renderSheet());
+
+// ---------- 相談メモ ----------
+let memoText = "";
+const plain = (html) => { const el = document.createElement("div"); el.innerHTML = html; return el.textContent.replace(/\s+\n/g, "\n").trim(); };
+function makeMemo({ steps, U, M }, inp, rec) {
+  const lines = [`【起業の相談メモ】${U.name}／${M.name}で${inp.open.replace("-", "年")}月に開業予定`, `作成：関西 学生起業ナビ（データ確認日 ${DATA.updated}）`, ""];
+  lines.push(`事業：${DATA.types[inp.type]}${inp.budget != null ? `／必要なお金 約${inp.budget}万円` : ""}${inp.uses.length ? `／使い道：${inp.uses.map((u) => DATA.uses[u]).join("、")}` : ""}`);
+  if (rec) lines.push(`始め方の案：${rec.label}（${rec.reasons[0]}）`);
+  const rows = subsidyRows(inp, M).slice(0, 3);
+  if (rows.length) lines.push("気になる補助金：" + rows.map((r) => `${r.p.name}${r.est != null ? `（見込み最大${r.est}万円）` : ""}`).join("、"));
+  lines.push("");
+  steps.forEach((s, i) => {
+    lines.push(`${i + 1}. ［${plain(s.when)}］${plain(s.title)}`);
+    if (s.gain) lines.push(`   得すること：${plain(s.gain)}`);
+    if (s.contacts) for (const c of s.contacts) lines.push(`   窓口：${c.name} ${c.tel}`);
+    if (s.where) lines.push(`   窓口：${plain(s.where)}`);
+    if (s.url) lines.push(`   出典：${s.url}`);
+  });
+  lines.push("", "聞きたいこと：", "・この順番で進めて大丈夫か", "・創業塾（特定創業支援等事業）の次の日程と、証明書のもらい方", "・使える補助金と、申し込みの準備");
+  lines.push(...sheetMemo());
+  return lines.join("\n");
+}
+$("copy-memo").addEventListener("click", async () => {
+  const ta = $("memo");
+  ta.value = memoText;
+  ta.classList.remove("hidden");
+  try { await navigator.clipboard.writeText(memoText); $("copy-memo").textContent = "コピーしました"; }
+  catch { ta.focus(); ta.select(); $("copy-memo").textContent = "下の文を長押しでコピーしてください"; }
+  setTimeout(() => ($("copy-memo").textContent = "相談メモをコピー"), 2500);
+});
+
+// ============================================================
+// 道案内を作るルール（AIは使わない）
+// ============================================================
+function build(inp) {
+  const U = DATA.universities[inp.univ];
+  const M = DATA.municipalities[inp.muni];
+  const P = DATA.programs;
+  const open = d(inp.open + "-01");
+  const steps = [];
+  const warns = [];
+  // 過去の日付になったものは「今すぐ」にまとめる
+  const add = (s) => { if (s.date < TODAY) { s.date = TODAY; s.when = "今すぐ"; } steps.push(s); };
+
+  if (inp.stage === "sales") add({ date: TODAY, when: "今すぐ", kind: "手続き", title: "もう売上があるなら、開業届を出しているか確認する",
+    body: "事業で売上が出ているなら、税務署に開業届を出す必要があります（開業から1か月以内）。開業日によって、使える補助金（開業後1年以内など）が変わります。",
+    gain: "開業後に使う補助金の期限を正しく数えられる。", where: "税務署", url: "", checked: "", official: true });
+  if (open < addMonths(TODAY, 2)) warns.push("開業まで2か月を切っています。創業塾（1か月以上かかる）が間に合わないことがあります。開業を少し後ろにずらすと、使える支援が増えます。");
+
+  // 1. 大学
+  for (const it of U.items.filter((x) => !x.pref || x.pref === M.pref)) add({ date: TODAY, when: "今すぐ", kind: "大学", title: it.title, body: it.what, gain: it.gain, where: it.where, url: it.url, checked: it.checked, official: it.official });
+
+  // 2. 商工会に相談
+  const tokuteiOk = M.tokutei.status === "あり";
+  add({
+    date: TODAY, when: "今すぐ", kind: "相談",
+    title: `${M.name}の商工会・商工会議所に電話して、創業の相談を予約する`,
+    body: "起業の相談は無料です。このあと出てくる創業塾や補助金も、ほとんどがここが入口になります。学生でも大丈夫です。",
+    gain: "創業塾の日程、補助金の条件、書類の書き方をまとめて教えてもらえる。",
+    say: `「${U.name === "その他の大学" ? "" : U.name + "の"}学生で、${M.name}で起業を考えています。創業の相談をしたいのと、特定創業支援等事業（創業塾など）を受けて、市の証明書をもらいたいです。」`,
+    contacts: M.contacts, url: M.contactSrc || DATA.contactSource, checked: "2026-12-01", official: true,
+  });
+
+  // 3. 創業塾（特定創業支援）
+  const sems = M.seminars.map((k) => ({ key: k, ...DATA.seminars[k] }));
+  const latestStart = open; // 開業（登記）より前に受け終わるもの
+  // 女性向けの「らら京都」は選択肢として添えるだけにして、地元の創業塾を優先する
+  const rara = sems.find((s) => s.key === "rara");
+  const raraNote = rara ? `<br>女性なら、${rara.name}（例年8〜9月・全5回、${rara.tel}）も選べます。` : "";
+  const dated = sems.filter((s) => s.dates.length && s.key !== "rara");
+  const undated = sems.filter((s) => !s.dates.length);
+  const upcoming = dated.filter((s) => d(s.dates[0]) >= TODAY && d(s.dates[s.dates.length - 1]) <= latestStart)
+    .sort((a, b) => d(a.dates[0]) - d(b.dates[0]));
+  const semBody = "経営・お金・人・お客さんの集め方を、1か月以上かけて4回以上学ぶ講座や個別相談です。受け終わると、市から証明書がもらえます（特定創業支援等事業）。";
+  const semGain = "会社を作るときの税金（登録免許税）が安くなる／国の創業向け補助金（最大200万円）に申し込めるようになる／日本政策金融公庫の金利が下がる。";
+  const tokuteiNote = tokuteiOk
+    ? `${M.name}は国の認定を受けて、この制度を実施しています。${M.tokutei.note ? esc(M.tokutei.note) : ""}${M.tokutei.planCheck ? "（国の資料の計画期間が古いので、今年度も続いているか窓口で確認してください）" : ""}`
+    : `${M.name}で証明書がもらえる講座・相談はどれか、まだ確認できていません。相談のときに「特定創業支援等事業の証明書がもらえるものはどれですか」と聞いてください。`;
+  if (upcoming.length) {
+    const s = upcoming[0];
+    add({ date: d(s.dates[0]), when: ym(d(s.dates[0])), kind: "創業塾", title: `${s.name}を受ける`,
+      body: `${semBody}<br>日程：${fmtDates(s.dates)}。${s.note}<br>${tokuteiNote}${raraNote}`, gain: semGain,
+      contacts: [{ name: s.name, tel: s.tel }], url: s.src || DATA.seminarSource, checked: "2026-12-01", official: tokuteiOk });
+  } else if (undated.length) {
+    // 地元の創業塾（日程が公開されていないもの）
+    const s = undated[0];
+    add({ date: TODAY, when: "今すぐ（日程を確認）", kind: "創業塾", title: `${s.name}の日程を聞いて、申し込む`,
+      body: `${semBody}<br>${esc(s.note)}<br>${tokuteiNote}${raraNote}`, gain: semGain,
+      contacts: [{ name: s.name, tel: s.tel }], url: s.src || DATA.seminarSource, checked: "2026-12-01", official: tokuteiOk });
+  } else {
+    // 今年度の日程が終わっている → 来年度も同じ時期にあると見て、間に合うものを探す
+    const yearly = (s) => {
+      const first = d(s.dates[0]), last = d(s.dates[s.dates.length - 1]);
+      const shift = first >= TODAY ? 0 : 1;
+      return { s, start: new Date(first.getFullYear() + shift, first.getMonth(), first.getDate()), end: new Date(last.getFullYear() + shift, last.getMonth(), last.getDate()) };
+    };
+    const cands = dated.map(yearly).sort((a, b) => a.start - b.start);
+    const fit = cands.find((c) => c.end <= latestStart);
+    const pick = fit || cands[0];
+    const next = pick ? pick.s : { name: "商工会の個別相談", dates: [], tel: M.contacts[0].tel, note: "" };
+    const guess = pick ? pick.start : TODAY;
+    const tooLate = !fit;
+    add({ date: tooLate ? addMonths(TODAY, 0) : guess, when: tooLate ? "今すぐ" : `${ym(guess)}ごろ`, kind: "創業塾",
+      title: tooLate ? "創業塾の代わりに、商工会の個別相談（4回以上）で証明書をもらえるか聞く" : `${next.name}を受ける（例年この時期）`,
+      body: `${semBody}<br>${next.dates.length ? `参考：令和8年度は ${fmtDates(next.dates)} に開催。${next.note}` : ""}${tooLate ? "<br>開業までに次の創業塾が間に合わない見込みです。地域によっては、商工会の個別相談を4回以上受ける形でも証明書がもらえます。" : ""}<br>${tokuteiNote}${raraNote}`,
+      gain: semGain, contacts: [{ name: next.name, tel: next.tel }], url: next.src || DATA.seminarSource, checked: "2026-12-01", official: tokuteiOk });
+  }
+
+  // 4. 証明書
+  add({ date: addMonths(open, -1), when: `${ym(addMonths(open, -1))}まで`, kind: "手続き",
+    title: `${M.name}に「特定創業支援等事業」の証明書を申請する`,
+    body: "創業塾などを受け終わったら、市役所に証明書を申請します。<b>会社を作る場合は、登記の前に</b>証明書を受け取っておくと、登録免許税が安くなります。",
+    gain: "このあとの補助金・融資の条件を満たせる。",
+    where: `${M.name}役所（創業支援の担当課）`, url: M.tokutei.source || M.contactSrc || DATA.contactSource, checked: "2026-12-01", official: tokuteiOk });
+
+  // 5. 京都府 起業支援事業費補助金
+  if (M.pref === "kyoto" && inp.social !== "no") {
+    const P1 = P.pref_kigyo;
+    // 開業が「公募開始（4/20）〜翌年1/31」の間に入る年度
+    let Y = open >= new Date(open.getFullYear(), 3, 20) ? open.getFullYear() : (open.getMonth() === 0 ? open.getFullYear() - 1 : null);
+    let note = "";
+    if (Y === null) { // 2月〜4月19日の開業は対象の期間から外れる
+      Y = open.getFullYear();
+      note = `<br><b>注意：</b>開業が2月〜4月中旬だと、この補助金の期間から外れます。開業を<b>${Y}年4月20日以降</b>にすると対象になります。`;
+    }
+    const deadline = new Date(Y, 5, 5);
+    if (deadline < TODAY) {
+      Y = Y + 1;
+      note = `<br><b>注意：</b>この開業時期に合う回の募集は終わっています。開業を<b>${Y}年4月20日〜${Y + 1}年1月31日</b>の間にすると、${Y}年度の募集に申し込めます。`;
+    }
+    add({ date: new Date(Y, 2, 1), when: `${Y}年3月ごろ`, kind: "補助金の準備",
+      title: "京都府の起業支援補助金に向けて、商工会でコンサルティングを受け始める",
+      body: `募集が始まる前から、起業する場所の商工会・商工会議所の「中小企業応援隊」に相談して、計画書を一緒に作ります。この相談を受けていないと申し込めません。`,
+      gain: "計画書の書き方を無料で見てもらえる。", contacts: M.contacts, url: P1.url, checked: P1.checked, official: true });
+    add({ date: new Date(Y, 3, 20), when: `${Y}年4月下旬〜6月上旬`, kind: "補助金",
+      title: `${P1.name}に申し込む（${P1.amount}）`,
+      body: `${P1.plain}<br>${P1.season}。${note}`, conditions: P1.conditions,
+      gain: `たとえば起業に100万円かかるなら、50万円もらえる計算。`,
+      where: P1.where, url: P1.url, checked: P1.checked, official: P1.official,
+      warn: inp.social === "unk" ? "「地域の課題を解決する事業」かどうかが審査されます。自分の事業がどんな地域の課題を解決するのか、商工会で一緒に整理してください。" : "" });
+  }
+
+  // 5b. 兵庫県 起業家支援事業（4月中旬〜6月下旬募集。起業は翌年1月末まで）
+  if (M.pref === "hyogo") {
+    const PH = P.hyogo_kigyo;
+    let Y = open.getMonth() === 0 ? open.getFullYear() - 1 : open.getFullYear();
+    let note = "";
+    if (new Date(Y, 5, 22) < TODAY) { Y = Y + 1; note = `<br><b>注意：</b>この開業時期に合う回の募集は終わっています。開業を<b>${Y}年4月〜${Y + 1}年1月末</b>にすると、${Y}年度の募集に申し込めます（年度によって期間が変わるので確認を）。`; }
+    add({ date: new Date(Y, 2, 1), when: `${Y}年3〜4月ごろ`, kind: "補助金の準備",
+      title: "兵庫県の起業家支援事業に向けて、商工会・商工会議所で事前相談を受ける",
+      body: "申し込む前に、起業する場所の商工会・商工会議所か、よろず支援拠点で事前相談を受けて、申請書を確認してもらう必要があります。",
+      gain: "計画書の書き方を無料で見てもらえる。", contacts: M.contacts, url: PH.url, checked: PH.checked, official: true });
+    add({ date: new Date(Y, 3, 17), when: `${Y}年4月中旬〜6月下旬`, kind: "補助金",
+      title: `${PH.name}に申し込む（${PH.amount}）`,
+      body: `${PH.plain}<br>${PH.season}。${note}`, conditions: PH.conditions,
+      gain: "たとえば起業に100万円かかるなら、50万円もらえる計算。",
+      where: PH.where, url: PH.url, checked: PH.checked, official: PH.official,
+      warn: inp.age !== "23" ? "30歳以下なら「若者枠」も選べます（デジタルを使う事業が条件）。地域の課題を解決する事業なら「社会的事業枠」もあります。" : "" });
+  }
+
+  // 5c. 滋賀県・奈良県（地域の課題を解決する起業への補助金）
+  if ((M.pref === "shiga" || M.pref === "nara") && inp.social !== "no") {
+    const PX = P[DATA.prefs[M.pref].program];
+    const sc = M.pref === "shiga" ? { prep: 2, start: [3, 10], end: [8, 4], when: "4月〜9月（年に数回）" } : { prep: 4, start: [5, 8], end: [6, 17], when: "6月〜7月中旬" };
+    let Y = open.getMonth() >= 3 ? open.getFullYear() : open.getFullYear() - 1;
+    if (M.pref === "nara" && open.getMonth() === 2) Y = open.getFullYear(); // 3月開業は次の年度の募集で
+    let note = "";
+    if (new Date(Y, sc.end[0], sc.end[1]) < TODAY) { Y = Y + 1; note = `<br><b>注意：</b>この開業時期に合う回の募集は終わっています。開業を<b>${Y}年4月以降</b>にすると、${Y}年度の募集に申し込めます。`; }
+    add({ date: new Date(Y, sc.prep, 1), when: `${Y}年${sc.prep + 1}月ごろ`, kind: "補助金の準備",
+      title: `${DATA.prefs[M.pref].name}の起業補助金に向けて、事業計画を作り始める`,
+      body: "地域のどんな課題を、デジタル技術などを使ってどう解決するかを、商工会・商工会議所や県の支援機関に相談しながら計画書にまとめます。「準備シート」タブの10〜13を先に埋めておくと楽です。",
+      gain: "計画書の書き方を無料で見てもらえる。", contacts: M.contacts, url: PX.url, checked: PX.checked, official: true });
+    add({ date: new Date(Y, sc.start[0], sc.start[1]), when: `${Y}年${sc.when}`, kind: "補助金",
+      title: `${PX.name}に申し込む（${PX.amount}）`,
+      body: `${PX.plain}<br>${PX.season}。${note}`, conditions: PX.conditions,
+      gain: "たとえば起業に100万円かかるなら、50万円もらえる計算。",
+      where: PX.where, url: PX.url, checked: PX.checked, official: PX.official,
+      warn: inp.social === "unk" ? "「地域の課題を解決する事業」かどうかが審査されます。自分の事業がどんな地域の課題を解決するのか、窓口で一緒に整理してください。" : "" });
+  }
+
+  // 6. 京都市 IMPACT FLOW KYOTO
+  if (M.local.includes("impact_flow") && inp.social !== "no") {
+    const P2 = P.impact_flow;
+    const Y0 = TODAY <= new Date(TODAY.getFullYear(), 7, 7) ? TODAY.getFullYear() : TODAY.getFullYear() + 1;
+    const Y = Math.max(Y0, open.getMonth() <= 1 ? open.getFullYear() - 1 : open.getFullYear());
+    add({ date: new Date(Y, 5, 1), when: `${Y}年6月〜8月上旬`, kind: "補助金",
+      title: `${P2.name}に申し込む（${P2.amount}）`,
+      body: `${P2.plain}<br>${P2.season}。創業前でも申し込めます。`, conditions: P2.conditions,
+      gain: "75万円使えば、上限の50万円がもらえる計算。補助金のほかに、専門家の伴走支援もある。",
+      where: P2.where, url: P2.url, checked: P2.checked, official: P2.official,
+      warn: inp.form === "kojin" ? "個人事業だと対象になりません。会社（株式会社・合同会社など）を作る必要があります。" : "" });
+  }
+
+  // 7. 地域独自
+  if (M.local.includes("degg") && inp.univ === "doshisha") {
+    const p = P.degg;
+    add({ date: addMonths(open, -1), when: "D-eggに入居するとき", kind: "補助金", title: `${p.name}を使う`,
+      body: p.plain, conditions: p.conditions, gain: p.amount, where: p.where, url: p.url, checked: p.checked, official: p.official });
+  }
+  for (const key of M.local.filter((k) => !["impact_flow", "degg"].includes(k))) {
+    const p = P[key];
+    add({ date: addMonths(open, -1), when: `${ym(addMonths(open, -1))}ごろ`, kind: "補助金", title: `${p.name}に申し込む（${p.amount}）`,
+      body: `${p.plain}<br>${p.season}`, conditions: p.conditions, gain: "起業にかかる費用の一部が戻る。", where: p.where, url: p.url, checked: p.checked, official: p.official });
+  }
+
+  // 8. 融資（任意）
+  const jfc = P.jfc;
+  add({ date: addMonths(open, -2), when: `${ym(addMonths(open, -2))}ごろ（必要なら）`, kind: "融資",
+    title: "お金が足りなければ、日本政策金融公庫に創業融資を相談する",
+    body: `${jfc.plain} 補助金はあとから払われる（先に自分で立て替える）ので、その間のお金が足りないときの選択肢です。${M.pref === "osaka" ? `<br>大阪府なら、府の「開業・スタートアップ応援資金」（金融機関の窓口で相談。若者は金利が0.2%低い）も選べます。` : ""}`,
+    gain: "証明書があると金利が下がる。", where: jfc.where, url: jfc.url, checked: jfc.checked, official: jfc.official });
+
+  // 9. 開業
+  const openBody = {
+    kojin: "税務署に「開業届」を出します（開業から1か月以内）。青色申告の申請も一緒に出すと、税金が安くなります。",
+    kaisha: "会社を作る（登記する）。<b>証明書を先にもらっておく</b>と、登録免許税が安くなります。",
+    mitei: "個人なら税務署に「開業届」、会社なら法務局で登記します。会社の場合は、<b>証明書を先にもらっておく</b>と登録免許税が安くなります。どちらがいいかは商工会で相談できます。",
+  }[inp.form];
+  add({ date: open, when: ym(open), kind: "開業", title: "開業する", body: openBody,
+    gain: "ここから「開業後1年以内」の補助金の期限が始まる。", where: inp.form === "kojin" ? "税務署" : "税務署・法務局", url: "", checked: "", official: true });
+
+  // 10. 持続化補助金〈創業型〉
+  const P3 = P.jizoku_sogyo;
+  add({ date: addMonths(open, 1), when: `${ym(addMonths(open, 1))}〜${ym(addMonths(open, 11))}`, kind: "補助金",
+    title: `${P3.name}に申し込む（${P3.amount}）`,
+    body: `${P3.plain}<br>${P3.season}。開業後1年以内に、次に来る募集の回で申し込みます。`, conditions: P3.conditions,
+    gain: "たとえばホームページと広告に150万円使うなら、100万円もらえる計算。",
+    where: P3.where, url: P3.url, checked: P3.checked, official: P3.official,
+    warn: "商工会・商工会議所に書類（様式4）を出してもらう締切が、申請の締切より10日ほど早いので注意。" });
+
+  steps.sort((a, b) => a.date - b.date);
+  return { steps, warns, U, M };
+}
+
+// ---------- 表示 ----------
+function render({ steps, warns, U, M }, inp) {
+  const money = steps.filter((s) => s.kind === "補助金").length;
+  $("summary").innerHTML = `
+    <b>${esc(U.name)}の学生が、${esc(M.name)}で${esc(inp.open.replace("-", "年"))}月に開業する場合</b>
+    <p style="margin:6px 0">やること ${steps.length}個、使えそうな補助金 ${money}個です。上から順に進めてください。</p>
+    ${warns.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}`;
+
+  $("steps").innerHTML = steps.map((s, i) => `
+    <li><article class="card step">
+      <div class="when">${esc(s.when)}<span class="kind">${esc(s.kind)}</span></div>
+      <h3>${i + 1}. ${esc(s.title)}</h3>
+      <div style="font-size:15px">${s.body}</div>
+      ${s.conditions ? `<div class="muted" style="margin-top:8px">条件</div><ul class="small">${s.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+      ${s.gain ? `<div class="gain">得すること：${esc(s.gain)}</div>` : ""}
+      ${s.warn ? `<div class="warn">${esc(s.warn)}</div>` : ""}
+      ${s.say ? `<div class="say">電話でこう言えばOK：<br>${esc(s.say)}</div>` : ""}
+      ${s.contacts ? `<div class="muted">窓口：</div><ul class="small">${s.contacts.map((c) => `<li>${esc(c.name)} <a class="tel" href="tel:${esc(c.tel)}">${esc(c.tel)}</a></li>`).join("")}</ul>` : ""}
+      ${s.where ? `<div class="muted">窓口：${esc(s.where)}</div>` : ""}
+      ${s.url || s.checked ? `<div class="src">
+        ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">出典を見る</a>` : ""}
+        ${s.checked ? `・確認日 ${esc(s.checked)}` : ""}
+        ${s.official ? '<span class="badge ok">公式で確認</span>' : '<span class="badge ng">要確認</span>'}
+      </div>` : ""}
+      ${isStale(s.checked) ? `<div class="warn">⚠ ${staleNote}</div>` : ""}
+    </article></li>`).join("");
+  $("out").classList.remove("hidden");
+}
 </script>
 </body>
 </html>
