@@ -56,6 +56,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;cur
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 details#more{margin-top:18px;border-top:1px dashed var(--line);padding-top:8px}
 details#more summary{font-weight:700;cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-items:center}
+details#more summary{list-style:none;border:1.5px solid var(--accent);border-radius:12px;padding:8px 14px;margin:6px 0}details#more summary::-webkit-details-marker{display:none}details#more summary::after{content:"▼ 開く";margin-left:auto;font-size:13px;white-space:nowrap;padding-left:8px}details#more[open] summary::after{content:"▲ 閉じる"}
 .import{background:var(--soft);border-radius:14px;padding:14px;margin-bottom:4px}
 .import input[type=file]{background:var(--card)}
 textarea.memo{min-height:220px;font-size:13px;margin-top:8px}
