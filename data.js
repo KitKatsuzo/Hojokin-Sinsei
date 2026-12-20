@@ -1069,3 +1069,167 @@ DATA.updated = "2026-12-03";
 for (const it of DATA.sheet.items) {
   it.hint = it.hint.replace("京都府の起業支援補助金では", "地域の課題を解決する起業向けの補助金（京都府・兵庫県・滋賀県・奈良県など）では").replace("京都府の補助金の要件の説明に使える", "府県の起業補助金の「デジタル技術の活用」の説明に使える");
 }
+
+// ============================================================
+// 相談・つなぎ役（補助金ではなく、人や支援機関につないでくれる公的な窓口）
+// for: どの市で出すか ／ socialOnly: 地域・社会の課題に取り組む事業のときだけ出す
+// ============================================================
+DATA.hubs = [
+  { id: "silk", for: ["kyoto"], socialOnly: true,
+    name: "京都市ソーシャルイノベーション研究所（SILK）",
+    title: "SILKのコーディネーターに、事業の話をしてみる",
+    what: "京都市が運営する、社会課題の解決に挑戦する企業・NPO・個人を支援するコミュニティ。複業のイノベーション・コーディネーターが話を聞いて、連携できそうな事業者や支援機関につないでくれる。拠点は祇園四条の「SIGHTS KYOTO」で、毎週金曜日にコーディネーターと直接話せる（2025年度の案内）。コーディネーターには、創業支援や補助金活用の伴走をしている人もいる。",
+    gain: "一緒にやれる会社・支援機関・先輩起業家を紹介してもらえる。ざっくりした相談でもよい。",
+    note: "京都市の「これからの1000年を紡ぐ企業認定」は起業後3年以上が対象なので、学生の起業直後は対象外。認定は将来の目標として。",
+    contacts: [{ name: "SILK（京都市 産業観光局 スタートアップ・産学連携推進室）", tel: "075-222-3324" }],
+    mail: "contact@silkyoto.jp",
+    url: "https://tumugu-1000nen.city.kyoto.lg.jp/app/uploads/2025/04/silk_pamphFIX_web.pdf",
+    checked: "2026-12-19", official: true, review: "金曜の対話の曜日・拠点・電話が変わっていないか" },
+  { id: "kyoto_startup_office", for: ["kyoto"],
+    name: "京都市 産業観光局 スタートアップ・産学連携推進室",
+    title: "京都市のスタートアップ担当に、学生向けの企画を聞いてみる",
+    what: "京都市でスタートアップの創出・成長の支援を担当している部署。2026年度は「U-30 新規事業探索プロジェクト」（京都でなにかやってみたい30歳以下が対象）や、中高大学生向けの無料の起業イベント（同志社大学今出川キャンパスでも開催）を行っている。社会課題解決型のピッチコンテスト「IMPACT FLOW KYOTO」もここが運営。",
+    gain: "学生が無料で参加できるイベントやプログラム、市の出資（京都市スタートアップ支援ファンド）の窓口を教えてもらえる。",
+    note: "毎年の企画は年度ごとに変わる。募集はおもに報道発表資料で出るので、気になったら電話かメールで聞くのが早い。",
+    contacts: [{ name: "京都市 スタートアップ・産学連携推進室", tel: "075-222-3339" }],
+    mail: "startup@city.kyoto.lg.jp",
+    url: "https://www.city.kyoto.lg.jp/sankan/soshiki/7-9-0-0-0.html",
+    checked: "2026-12-20", official: true, review: "部署名・電話・その年の学生向け企画" },
+  { id: "question", for: ["kyoto"],
+    name: "QUESTION（コミュニティ・バンク京信＝京都信用金庫）",
+    title: "QUESTION（河原町御池）に行って、人とつながる",
+    what: "京都信用金庫が運営する共創施設（河原町御池の南東角、京都市中京区河原町通御池下る下丸屋町390-2）。課題ごとの伴走、パートナー企業とのマッチング、学生と社会人の交流会「ジェネコネ」などを行っている。学生限定フロア、コワーキング、登記サービスもある。",
+    gain: "相談相手や、試しに売ってみる場（テストマーケティング）、一緒にやる人に出会える。創業5年以内の起業家を表彰する「京信・地域の起業家アワード」もある。",
+    note: "市の窓口ではなく、信用金庫が運営する民間の施設。利用料や会員の種類は施設で確認を。",
+    url: "https://www.kyushu.meti.go.jp/seisaku/kyosoryoku/oshirase/250327_1_51.pdf",
+    checked: "2026-12-20", official: true, review: "施設の場所・学生向けのプログラム・アワード" },
+];
+
+// ============================================================
+// 出資（投資）を受けるという選択肢 — 「将来：投資を受けて大きく」を選んだ人にだけ出す
+// ============================================================
+DATA.funds = [
+  { id: "kyoto_city_fund", for: ["kyoto"],
+    name: "京都市スタートアップ支援2号ファンド",
+    what: "京都市と京都信用金庫・京都中央信用金庫などが出資するファンド。創業間もない会社に、概ね500万〜1,000万円を株で出資する（2020年設立、運用10年、総額2.6億円）。前身の1号ファンドは「株式上場を目指さない企業も応援」「若手起業家・社会起業家も対象」としていた。",
+    who: "京都市内に本店か拠点がある、創業期の会社",
+    contacts: [{ name: "京都市 スタートアップ・産学連携推進室", tel: "075-222-3339" }],
+    url: "https://www.city.kyoto.lg.jp/sankan/cmsfiles/contents/0000347/347436/houdou_071105.pdf",
+    checked: "2026-12-20", official: true },
+  { id: "kyoto_icap", for: ["kyoto"],
+    name: "京都大学イノベーションキャピタル（京都iCAP）",
+    what: "京都大学のベンチャーキャピタル。大学の研究成果を使う会社に、シード（立ち上げ期）から出資する。創業前から事業計画づくりに関わることも多い。京大以外の国立大学の研究成果を使う会社も、一部は対象。",
+    who: "京大などの国立大学の研究成果（技術）を使う起業",
+    contacts: [{ name: "京都大学 産官学連携本部 スタートアップ支援部門", tel: "075-753-5535" }],
+    url: "https://www.meti.go.jp/policy/innovation_corp/syusshi/260309_kyoto-3.pdf",
+    checked: "2026-12-20", official: true },
+  ];
+
+// ============================================================
+// 学生が今すぐ手を出せるお金の集め方（賞金・学生向け支援金・クラウドファンディング）
+// for: { univ:[...], pref:[...] }（どちらかに当てはまれば出す）／ なし＝全員
+// ============================================================
+DATA.studentMoney = {
+  contests: [
+    { id: "dvc", for: { univ: ["doshisha"] }, name: "Doshisha Venture Contest（同志社大学）",
+      prize: "グランプリ賞金20万円（2025年度）",
+      who: "同志社大学の学生（個人・グループ）。決勝の時点でまだ起業していないことが条件",
+      when: "2025年度（第1回）はエントリー9月29日〜10月17日、決勝12月19日",
+      what: "同志社最大のビジネスプランコンテスト。分野は問わない。2次審査を通ると、ブラッシュアップ講座がある。",
+      url: "https://rd.doshisha.ac.jp/files/liais/page/DVCflyer_2025.pdf", checked: "2026-12-20", official: true },
+    { id: "ksu_contest", for: { univ: ["ksu"] }, name: "イノベーションセンターのビジネスコンテスト（京都産業大学）",
+      prize: "賞金（支援金）あり（金額は募集要項で）",
+      who: "京都産業大学の学部生（個人・グループ）",
+      when: "2025年度は2026年2月17日開催（応募締切2月2日）",
+      what: "学部生向けのビジネスアイデアのコンテスト。審査員の前で8分間プレゼンする。",
+      url: "https://www.kyoto-su.ac.jp/mt_uploads/c893da3c7f6f363c59c5fdfb8a903d1391c5664c.pdf", checked: "2026-12-20", official: true },
+    { id: "kindai_bizcon", for: { univ: ["kindai"] }, name: "近大ビジコン（近畿大学 KINCUBA）",
+      prize: "賞金総額450万円超（2025年度）",
+      who: "近畿大学の学生など（詳しくは募集要項で）",
+      when: "毎年12月ごろ（2025年度は12月10日）",
+      what: "近畿大学の起業支援プログラム「KINCUBA」のビジネスコンテスト。",
+      url: "https://www.kindai.ac.jp/campus-life/guide/ceremony/entrance/special/pdf/guidance_1.pdf", checked: "2026-12-03", official: true },
+    { id: "kg_pitch", for: { univ: ["kwansei"] }, name: "KG PITCH（関西学院大学）",
+      prize: "賞の内容は募集要項で",
+      who: "関西学院大学の学生",
+      when: "2025年度は11月10日応募締切、12月20日最終審査",
+      what: "関西学院大学の学生向けピッチコンテスト。",
+      url: "https://www.kwansei.ac.jp/shakairenkei/assets/927c695cdc63effe2397cda71a5f3b86.pdf", checked: "2026-12-03", official: true },
+    { id: "obucs", for: { pref: ["osaka"], univ: ["kandai", "handai", "omu", "kindai"] }, name: "学生ビジネスプランコンテスト O-BUCs（大阪信用金庫）",
+      prize: "最優秀30万円・優秀20万円・夢賞10万円、ファイナリスト全員にシェアオフィス1年無料",
+      who: "大阪府内に住む・通う・起業する学生（中高生を除く。条件の細かい組み合わせは募集要項で）",
+      when: "毎年夏に募集。2026年度（第5回）は8月16日締切、最終審査11月19日",
+      what: "大阪信用金庫が開く学生限定のビジコン。セミファイナリストにはピッチ講座と個別メンタリングがある。",
+      url: "https://www.omu.ac.jp/las/jinzai/assets/attachmentfile/attachmentfile-file-71818.pdf", checked: "2026-12-20", official: true },
+  ],
+  grants: [
+    { id: "ryukoku_challenge", for: { univ: ["ryukoku"] }, name: "龍谷チャレンジ（スタートアップ部門）",
+      prize: "起業準備の活動費の支援",
+      who: "社会の課題などを事業で解決しようとする龍谷大学の学生",
+      when: "2026年度は、2026年4月1日〜2027年2月14日の活動が対象",
+      what: "学生の自主活動を支援する龍谷大学の制度。",
+      url: "https://www.ryukoku.ac.jp/campus_career/activity/data/2026_yoko.pdf", checked: "2026-12-01", official: true },
+    { id: "idea_bank_ecp", name: "IDEA BANK Entre-Cross Program（京都中央信用金庫）",
+      prize: "採択されると活動費の支援",
+      who: "大学生・大学院生・高専生（2026年度は関西から24件の応募）",
+      when: "2026年度に開始（次の募集は京都中央信用金庫の発表で確認）",
+      what: "学生の研究・技術・アイデアを、企業や地域とつながりながら実践に移すプログラム。全4回のゼミ、ポスター発表、成果発表会で伴走してもらえる。",
+      url: "https://www.chushin.co.jp/cms_source/files/20260909242.pdf", checked: "2026-12-20", official: true },
+  ],
+  crowd: {
+    name: "クラウドファンディング（購入型・寄付型）",
+    what: "ネットで事業の想いを公開し、共感した人からお金を集める。会社がなくても、個人で始められる。購入型は、お金のお返しに商品やサービスを送る。",
+    points: [
+      "手数料がかかる。例：READYFORは運営手数料7%＋決済手数料5%（サポートを付けるとさらに5%）。",
+      "目標に届かないと全額返金になる方式（All-or-Nothing）と、届かなくても受け取れる方式（All-in）がある。",
+      "お返しの商品の原価・送料も考えて、手元にいくら残るかを先に計算する。",
+      "集めたお金は収入として税金の申告が必要になることがある（「学生の注意点」タブ）。",
+    ],
+    gain: "お金だけでなく、最初のお客さんや応援してくれる人が見つかる。売れるかどうかを試す場にもなる。",
+    url: "https://www.pref.osaka.lg.jp/documents/12555/readyfor.pdf", checked: "2026-12-20", official: true,
+  },
+};
+DATA.osakaLoan = {
+  name: "大阪府 開業・スタートアップ応援資金（制度融資）",
+  what: "開業前〜開業後5年未満が対象の大阪府の融資。35歳未満などは金利が0.2%下がる。開業前は、必要なお金の10分の1以上の自己資金が要る。",
+  where: "取扱金融機関・大阪信用保証協会・大阪府金融課",
+  url: "https://www.pref.osaka.lg.jp/o110080/kinyushien/kaigyo-sien/index.html", checked: "2026-12-20", official: true,
+};
+
+// ---- 2026-12-20 追加：2027年に締切がある全国の学生向けビジコンと、関西の学生ピッチ ----
+DATA.studentMoney.contests.push(
+  { id: "ksp_gp", for: { univ: ["doshisha", "kyodai", "ritsumei", "ryukoku", "kandai", "kwansei", "handai", "omu", "kindai", "kobeu", "konan"] },
+    name: "KANSAI STUDENTS PITCH Grand Prix（関西の大学の代表が集まるピッチ）",
+    prize: "最優秀賞・優秀賞・オーディエンス賞・企業賞など",
+    who: "関西の大学が推薦する学生チーム（直接は応募できない。学内のコンテストで代表に選ばれると出られる）",
+    when: "毎年2月ごろ。2026年は2月20日（グランフロント大阪）、18大学が出場",
+    what: "関西の大学・行政・産業界が一緒に開く、学生起業家のピッチコンテスト。まずは自分の大学の学内コンテストを目指す（例：関学はKG PITCHのグランプリに出場権）。",
+    event: "2026-02-20", months: [2],
+    url: "https://www.omu.ac.jp/las/jinzai/assets/attachmentfile/attachmentfile-file-87786.pdf", checked: "2026-12-20", official: true },
+);
+// 既存の項目に日付（締切・時期）を足す
+Object.assign(DATA.studentMoney.contests.find((x) => x.id === "dvc"), { deadline: "2025-10-17", start: "2025-09-29", months: [9, 10] });
+Object.assign(DATA.studentMoney.contests.find((x) => x.id === "ksu_contest"), { deadline: "2026-02-02", months: [1, 2] });
+Object.assign(DATA.studentMoney.contests.find((x) => x.id === "kindai_bizcon"), { event: "2025-12-10", months: [12] });
+Object.assign(DATA.studentMoney.contests.find((x) => x.id === "kg_pitch"), { deadline: "2025-11-10", months: [10, 11] });
+Object.assign(DATA.studentMoney.contests.find((x) => x.id === "obucs"), { deadline: "2026-08-16", months: [7, 8] });
+
+// カレンダー：ビジコン・学生向けの資金（大学の起業支援グループにあった重複の2行は外す）
+DATA.calendar.groups[2].rows = DATA.calendar.groups[2].rows.filter((r) => !/KG PITCH|近大ビジコン/.test(r.name));
+DATA.calendar.groups.push({
+  title: "ビジコン・学生向けの資金",
+  rows: DATA.studentMoney.contests.map((x) => ({
+    name: x.name.replace(/（.*$/, ""), months: x.months || [],
+    ...(x.deadline && x.deadline >= "2026-04-01" && x.start ? { r8: [x.start, x.deadline] } : {}),
+    note: x.when, url: x.url,
+    ...(x.for ? { for: { univs: x.for.univ || [], prefs: x.for.pref || [] } } : {}),
+  })),
+});
+DATA.calendar.checked = "2026-12-20";
+// 立命館の学内（全国の学生も応募可）のコンテストは、立命館を選んだ人にだけ出す
+DATA.studentMoney.contests.unshift({ id: "rimix", for: { univ: ["ritsumei"] }, name: "学生ベンチャーコンテスト Powered by RIMIX（立命館大学）",
+  prize: "賞・副賞あり（内容は募集要項で）", who: "全国の高校生・大学生・大学院生（立命館の学生でなくてもよい）",
+  when: "毎年1回。2025年度はエントリー9月1日〜30日、最終審査12月13日",
+  what: "立命館大学が2004年から続けているビジネスプランコンテスト。", deadline: "2025-09-30", months: [9],
+  url: "https://www.kyushu.meti.go.jp/seisaku/kyosoryoku/oshirase/250327_1_49.pdf", checked: "2026-12-20", official: true });
+DATA.calendar.groups[3].rows.unshift({ name: "学生ベンチャーコンテスト Powered by RIMIX", months: [9], note: "2025年度はエントリー9月1日〜30日", url: "https://www.kyushu.meti.go.jp/seisaku/kyosoryoku/oshirase/250327_1_49.pdf", for: { univs: ["ritsumei"], prefs: [] } });
