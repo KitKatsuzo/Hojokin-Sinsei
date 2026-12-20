@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>関西 学生起業ナビ｜起業までの半年の道案内</title>
+<title>関西 学生起業ナビ｜補助金を取り逃さない順番で起業する道案内</title>
 <meta name="description" content="京都・大阪・兵庫・滋賀・奈良で起業したい大学生向けに、大学・市町村・府県・国の支援を、いつ・どこで・何をすればいいか月ごとに案内します。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -13,14 +13,14 @@
    PICTURE: トップの路線図（5つの駅）と、結果の縦の路線（タイムライン）。
    COLOUR and TYPE: 生成りの紙・墨の文字・弁柄の朱、支えに抹茶と金茶。見出しは Zen Kaku Gothic New、本文は Noto Sans JP。
    LAYOUT: 全幅の朱の帯に題と路線図、下に720pxの一段組み。タブは上に張り付く。 */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:light-dark(#f5efe3,#15120e);--card:light-dark(#fffdf8,#201c17);--soft:light-dark(#f2ebdd,#2a251f);--line:light-dark(#e3d9c6,#3a332b);
   --ink:light-dark(#1d1a16,#f1ebe0);--sub:light-dark(#655d52,#b5ab9c);
   --accent:light-dark(#a23b2a,#e0775f);--accent-ink:light-dark(#fff,#1d1a16);--accent-soft:light-dark(#f7e3dc,#3b2520);
   --ok:light-dark(#3f6b33,#9cc98c);--ok-soft:light-dark(#e8f0e1,#24301f);--gold:light-dark(#a56a12,#e0b25a);
   --warn:light-dark(#8a5a00,#e8b860);--warn-soft:light-dark(#fff3d9,#33291a);--warn-line:light-dark(#efd9a6,#5a4728);
   --hero:light-dark(#9e3626,#3a1b15);--hero-ink:#fff8ee;--r:16px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--accent);text-underline-offset:2px}
@@ -157,8 +157,8 @@ ul.small{margin:6px 0;padding-left:20px;font-size:14px}
 .cal th{font-weight:600;color:var(--sub);padding:4px 2px;text-align:center;white-space:nowrap}
 .cal th.n,.cal td.n{text-align:left;position:sticky;left:0;background:var(--card);min-width:118px;max-width:140px;padding:6px 6px 6px 2px;font-weight:500;color:var(--ink);font-size:13px;line-height:1.35;z-index:1}
 .cal td.m{height:30px;border-radius:6px;background:var(--soft)}
-.cal td.m.on.g0{background:var(--accent)} .cal td.m.on.g1{background:var(--ok)} .cal td.m.on.g2{background:var(--gold)}
-.cal td.m.est.g0{background:light-dark(#ecc4b9,#5a2d24)} .cal td.m.est.g1{background:light-dark(#c9dabd,#34452c)} .cal td.m.est.g2{background:light-dark(#efd6a6,#5a4520)}
+.cal td.m.on.g0{background:var(--accent)} .cal td.m.on.g1{background:var(--ok)} .cal td.m.on.g2{background:var(--gold)} .cal td.m.on.g3{background:#3d6fa8}
+.cal td.m.est.g0{background:light-dark(#ecc4b9,#5a2d24)} .cal td.m.est.g1{background:light-dark(#c9dabd,#34452c)} .cal td.m.est.g2{background:light-dark(#efd6a6,#5a4520)} .cal td.m.est.g3{background:#bcd0e6}
 .cal .now{outline:2px solid var(--ink);outline-offset:-2px}
 .soon{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
 .legend{font-size:12px;color:var(--sub);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
@@ -168,6 +168,9 @@ ul.small{margin:6px 0;padding-left:20px;font-size:14px}
 .prop h2{font-size:22px;margin:0 0 4px}
 .prop h3{font-size:16px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
 .rec{font-size:24px;font-weight:900;color:var(--accent);line-height:1.3}
+.srch{font-size:15px;margin:14px 0 4px}
+.order-box{border:2px solid var(--accent);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card)}.order-box ol,.order-box ul{margin:4px 0 8px;padding-left:20px}
+.flow{padding-left:20px;margin:6px 0}.flow>li{margin:0 0 14px}.flow>li>b{font-size:15px}
 .sub-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--card)}
 .sub-card .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 .sub-card .amt{font-size:20px;font-weight:900;white-space:nowrap;color:var(--accent)}
@@ -189,13 +192,13 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;border-top:1px solid var(
 <header class="hero">
   <div class="hero-in">
     <h1>関西 学生起業ナビ</h1>
-    <p class="lead">京都・大阪・兵庫・滋賀・奈良で起業したい大学生の、最初の半年の道案内。あなたの事業に合わせて、大学・市町村・府県・国の支援を<b>いつ・どこで・何をすれば得するか</b>の順に並べます。</p>
+    <p class="lead">関西（京都・大阪・兵庫・滋賀・奈良）の学生が、<b>補助金を取り逃さない順番</b>で起業を進めるための道案内。大学・場所・開業時期を選ぶと、創業塾・証明書・開業・補助金の締切を、やる順に1本の予定にします。</p>
     <ol class="route" aria-label="起業までの流れ">
       <li><b>1</b>相談<span>大学・商工会</span></li>
       <li><b>2</b>創業塾<span>4回以上</span></li>
       <li><b>3</b>証明書<span>市町村</span></li>
       <li><b>4</b>開業<span>届出・登記</span></li>
-      <li><b>¥</b>補助金<span>府県・市・国</span></li>
+      <li><b>¥</b>お金<span>自己資金・補助金</span></li>
     </ol>
     <ul class="promises">
       <li>AIは使わず、公式情報だけ</li>
@@ -215,15 +218,6 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;border-top:1px solid var(
 
   <div id="p-guide">
   <form id="form" class="card">
-    <div class="import">
-      <b>事業の資料から入力する（なくてもOK）</b>
-      <p class="muted" style="margin:2px 0 8px">事業をまとめたPDFを選ぶか、説明文を貼り付けると、下の質問を自動で埋めます。資料はこの端末の中だけで読み取り、どこにも送りません。PowerPointは「PDFで保存」してから選んでください。</p>
-      <input type="file" id="pdf" accept="application/pdf,.pdf,.txt,.md,text/plain" aria-label="事業の資料">
-      <textarea id="biztext" class="memo" style="min-height:90px" placeholder="または、事業の説明をここに貼り付け"></textarea>
-      <button type="button" class="ghost" id="read-text">貼り付けた文から読み取る</button>
-      <div id="import-result" class="hidden"></div>
-    </div>
-
     <label for="univ">大学</label>
     <select id="univ" required></select>
 
@@ -244,6 +238,15 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;border-top:1px solid var(
 
     <details id="more">
       <summary>くわしく答える（提案が正確になります）</summary>
+    <div class="import">
+      <b>事業の資料から入力する（なくてもOK）</b>
+      <p class="muted" style="margin:2px 0 8px">事業をまとめたPDFを選ぶか、説明文を貼り付けると、下の質問を自動で埋めます。資料はこの端末の中だけで読み取り、どこにも送りません。PowerPointは「PDFで保存」してから選んでください。</p>
+      <input type="file" id="pdf" accept="application/pdf,.pdf,.txt,.md,text/plain" aria-label="事業の資料">
+      <textarea id="biztext" class="memo" style="min-height:90px" placeholder="または、事業の説明をここに貼り付け"></textarea>
+      <button type="button" class="ghost" id="read-text">貼り付けた文から読み取る</button>
+      <div id="import-result" class="hidden"></div>
+    </div>
+
 
       <label>一人でやる？仲間とやる？</label>
       <div class="seg">
@@ -325,7 +328,7 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;border-top:1px solid var(
       <b>これからの創業塾と補助金（今月から1年）</b>
       <p class="muted" style="margin:4px 0 10px">終わったものは出さず、今月から1年先までを近い順に並べています。ふだんは選んだ大学と起業する場所に関係あるものだけを出します。名前を押すと出典が開きます。表は横にスクロールできます。</p>
       <div id="cal"></div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>補助金</span><span><i style="background:var(--ok)"></i>創業塾</span><span><i style="background:var(--gold)"></i>大学</span><span>濃い色＝日程決定・薄い色＝見込み・太枠＝今月</span></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>補助金</span><span><i style="background:var(--ok)"></i>創業塾</span><span><i style="background:var(--gold)"></i>大学</span><span><i style="background:#3d6fa8"></i>ビジコン</span><span>濃い色＝日程決定・薄い色＝見込み・太枠＝今月</span></div>
       <p class="muted" id="cal-foot"></p>
     </div>
   </div>
@@ -398,8 +401,9 @@ function fillForm(v) {
 // 入力を覚える（使えない環境でも動く）
 try { const sv = JSON.parse(localStorage.getItem("kyoto-kigyo2") || "null"); if (sv) fillForm(sv); } catch {}
 
-$("form").addEventListener("submit", (e) => {
-  e.preventDefault();
+// 結果を作る（auto=true は選び直したときの自動更新：スクロールしない）
+function runAll(auto) {
+  if (!$("form").checkValidity()) return;
   const input = readForm();
   try { localStorage.setItem("kyoto-kigyo2", JSON.stringify(input)); } catch {}
   const rec = recommend(input);
@@ -410,9 +414,21 @@ $("form").addEventListener("submit", (e) => {
   lastMemo = () => makeMemo(result, eff, rec);
   memoText = lastMemo();
   renderSheet();
+  if (auto) { if (!$("memo").classList.contains("hidden")) $("memo").value = memoText; return; }
   $("memo").classList.add("hidden");
   $("out").scrollIntoView({ behavior: "smooth" });
-});
+}
+$("form").addEventListener("submit", (e) => { e.preventDefault(); runAll(false); });
+// 一度結果を出したあとは、選び直すたびに結果を自動で作り直す
+let autoTimer = null;
+const autoRun = (e) => {
+  if ($("out").classList.contains("hidden")) return;
+  if (e.target.closest(".import")) return; // 資料の読み取り欄は対象外
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => runAll(true), e.type === "input" && e.target.type === "number" ? 500 : 0);
+};
+$("form").addEventListener("change", autoRun);
+$("form").addEventListener("input", (e) => { if (e.target.type === "number" || e.target.type === "month") autoRun(e); });
 
 // ============================================================
 // 資料の読み取り（ブラウザの中で文字を取り出し、キーワードで判定。AIは使わない）
@@ -555,6 +571,34 @@ function moneyWarnings(inp) {
   return w;
 }
 
+// 大学・場所で当てはまるか（for がなければ全員）
+const fitsFor = (f, inp, M) => !f.for || (f.for.univ || []).includes(inp.univ) || (f.for.pref || []).includes(M.pref);
+const miniLi = (x) => `<li><b>${esc(x.name)}</b>：${esc(x.prize)}。${esc(x.when)}。<a href="${esc(x.url)}" target="_blank" rel="noopener">出典</a>${isStale(x.checked) ? `（⚠ ${staleNote}）` : ""}</li>`;
+function extrasHtml(inp, M) {
+  const cs = DATA.studentMoney.contests.filter((x) => x.for && fitsFor(x, inp, M));
+  const gs = DATA.studentMoney.grants.filter((x) => fitsFor(x, inp, M));
+  const c = DATA.studentMoney.crowd;
+  return `<ul class="small">${cs.map(miniLi).join("")}${gs.map(miniLi).join("")}
+    <li>全国のビジコンは数が多く毎年変わるので、公募情報サイト（Koubo、J-Net21 など）で「学生 ビジネスプラン」と探す。</li>
+    <li><b>クラウドファンディング</b>：会社がなくても個人で始められる。手数料がかかる（例：READYFORは運営7%＋決済5%）ので、手元に残る額を先に計算する。<a href="${esc(c.url)}" target="_blank" rel="noopener">出典</a></li></ul>`;
+}
+function equityHtml(inp, M) {
+  const f = (DATA.funds || []).find((x) => !x.vc && x.for.includes(inp.muni) && x.id === "kyoto_city_fund");
+  return `<div class="muted">株と引き換えにお金を出してもらう方法。上場や売却で大きく育てることが前提で、株式会社が必要。小さく続ける事業には向かない。${f ? `<br>京都市には創業期の会社に出資する「${esc(f.name)}」（概ね500万〜1,000万円）がある。窓口：${esc(f.contacts[0].name)} <a class="tel" href="tel:${esc(f.contacts[0].tel)}">${esc(f.contacts[0].tel)}</a>（<a href="${esc(f.url)}" target="_blank" rel="noopener">出典</a>）` : "<br>興味があれば、市の起業の窓口で相談先を聞いてみる。"}</div>`;
+}
+function loanCards(M) {
+  const j = DATA.programs.jfc;
+  const out = [`<div class="sub-card"><div class="top"><b>${esc(j.name)}</b></div>
+    <div class="muted">${esc(j.plain)} 補助金はあとから払われる（先に立て替える）ので、その間のお金が足りないときにも使う。</div>
+    <div class="muted" style="font-size:12px">${esc(j.season)}・窓口：${esc(j.where)}</div>
+    <div class="src"><a href="${esc(j.url)}" target="_blank" rel="noopener">公式情報</a>・確認日 ${esc(j.checked)}</div></div>`];
+  if (M.pref === "osaka") { const o = DATA.osakaLoan; out.push(`<div class="sub-card"><div class="top"><b>${esc(o.name)}</b></div>
+    <div class="muted">${esc(o.what)}</div>
+    <div class="muted" style="font-size:12px">窓口：${esc(o.where)}</div>
+    <div class="src"><a href="${esc(o.url)}" target="_blank" rel="noopener">公式情報</a>・確認日 ${esc(o.checked)}</div>
+    ${isStale(o.checked) ? `<div class="warn" style="font-size:13px">⚠ ${staleNote}</div>` : ""}</div>`); }
+  return out.join("");
+}
 function renderProposal(rec, inp, { M }) {
   const rows = subsidyRows(inp, M);
   const notes = [];
@@ -580,7 +624,16 @@ function renderProposal(rec, inp, { M }) {
     <div class="muted">${esc(rec.cost)}</div>
     <ul class="small">${rec.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
 
-    <h3>使えそうな補助金（合う順）</h3>
+    <h3>お金の流れ（学生の起業はこの順番）</h3>
+    <ol class="flow">
+      <li><b>まず自分のお金で、小さく始める</b>
+        <div class="muted">${inp.budget != null ? `必要なお金はだいたい${inp.budget}万円。` : ""}創業のお金の中心は、自己資金と借入。学生ならまず貯金でできる範囲で始めて、売れるかを試す。パソコンとスマホだけで始められる事業なら、ほとんどお金はかからない。</div></li>
+      <li><b>補助金で、自分の負担を減らす</b>（このサイトのメイン）
+        <div class="muted">補助金は後払い。いったん自分で全額払い、あとから一部が戻ってくる。締切や条件の順番は「道案内」に並べています。</div>
+        <div class="muted" style="margin-top:6px"><b>使えそうな補助金（合う順）</b></div>
+        <div class="muted" style="font-size:12px">このサイトは関西の学生向けに、順番まで確かめた制度だけを載せています。もっと広く探すなら：<a href="https://sogyotecho.jp/hojokin_ai_lp/" target="_blank" rel="noopener">補助金AI（創業手帳）</a>・<a href="https://j-net21.smrj.go.jp/snavi2/" target="_blank" rel="noopener">J-Net21 支援情報ヘッドライン（中小機構）</a></div>
+        ${rows.length ? "" : `<div class="muted">この条件で使えそうな補助金は見つかりませんでした。</div>`}
+
     ${rows.map((r) => `<div class="sub-card">
       <div class="top"><b>${esc(r.p.name)}</b><span class="amt">${r.est != null ? `${r.est}万円<small>最大の見込み</small>` : "—"}</span></div>
       <div class="muted">${esc(r.p.amount)}${r.est != null ? `／${inp.budget}万円がすべて対象なら最大${r.est}万円` : ""}</div>
@@ -590,7 +643,16 @@ function renderProposal(rec, inp, { M }) {
       ${storyCount(r.k) ? `<div class="muted">この制度を使った先輩：${storyCount(r.k)}人（「先輩の実例」タブ）</div>` : ""}
       <div class="src"><a href="${esc(r.p.url)}" target="_blank" rel="noopener">公式情報</a>・${esc(r.p.season)}</div>
       ${isStale(r.p.checked) ? `<div class="warn" style="font-size:13px">⚠ ${staleNote}</div>` : ""}
-    </div>`).join("")}
+    </div>`).join("")}</li>
+      <li><b>立て替えが足りなければ、融資</b>
+        <div class="muted">学生がいきなり借りるのはハードルが高い（返す見込みや自己資金を見られる）。補助金の立て替えや、売上が立ってからの資金に。</div>
+        ${loanCards(M)}</li>
+      <li><b>学生ならではの足し</b>
+        <div class="muted">学生だけが出られるコンテストや支援金。詳しくはそれぞれの出典で確認を。</div>
+        ${extrasHtml(inp, M)}</li>
+      <li><b>大きく育てるなら、出資</b>
+        ${equityHtml(inp, M)}</li>
+    </ol>
 
     ${mw.length ? `<h3>お金と扶養のこと</h3><ul class="small">${mw.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><div class="muted">くわしくは「学生の注意点」タブを見てください。</div>` : ""}
     ${notes.length ? `<h3>気をつけること</h3><ul class="small">${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -616,7 +678,8 @@ function renderCal() {
   const CU = $("univ").value, CMk = $("muni").value, CM = DATA.municipalities[CMk];
   const related = (r) => { const f = r.for; if (calAll || !f || !CM) return true;
     if (f.pref) return CM.pref === f.pref; if (f.sem) return CM.seminars.includes(f.sem) || (CM.calSems || []).includes(f.sem);
-    if (f.prog) return CM.local.includes(f.prog); if (f.univ) return CU === f.univ; return true; };
+    if (f.prog) return CM.local.includes(f.prog); if (f.univ) return CU === f.univ;
+    if (f.univs || f.prefs) return (f.univs || []).includes(CU) || (f.prefs || []).includes(CM.pref); return true; };
   // 今月から12か月分
   const months = Array.from({ length: 12 }, (_, i) => new Date(TODAY.getFullYear(), TODAY.getMonth() + i, 1));
   const fy = (dt) => (dt.getMonth() >= 3 ? dt.getFullYear() : dt.getFullYear() - 1); // 年度
@@ -998,6 +1061,15 @@ function build(inp) {
       warn: inp.social === "unk" ? "「地域の課題を解決する事業」かどうかが審査されます。自分の事業がどんな地域の課題を解決するのか、窓口で一緒に整理してください。" : "" });
   }
 
+  // 5d. 相談・つなぎ役（SILKなど）
+  for (const hb of DATA.hubs || []) {
+    if (!hb.for.includes(inp.muni)) continue;
+    if (hb.socialOnly && inp.social === "no") continue;
+    add({ date: TODAY, when: "今すぐ（いつでも）", kind: "相談",
+      title: hb.title, body: `${hb.what}${hb.mail ? `<br>メール：${esc(hb.mail)}` : ""}`,
+      gain: hb.gain, warn: hb.note || "", contacts: hb.contacts, url: hb.url, checked: hb.checked, official: hb.official });
+  }
+
   // 6. 京都市 IMPACT FLOW KYOTO
   if (M.local.includes("impact_flow") && inp.social !== "no") {
     const P2 = P.impact_flow;
@@ -1048,17 +1120,59 @@ function build(inp) {
     where: P3.where, url: P3.url, checked: P3.checked, official: P3.official,
     warn: "商工会・商工会議所に書類（様式4）を出してもらう締切が、申請の締切より10日ほど早いので注意。" });
 
-  steps.sort((a, b) => a.date - b.date);
-  return { steps, warns, U, M };
+  // ビジコン・学生向け支援金の締切（選んだ人だけ）
+  const nextDate = (iso) => { // 過ぎていたら1年ずつ先へ（例年の時期の見込み）
+    let dt = d(iso), est = false;
+    while (dt < TODAY) { dt = new Date(dt.getFullYear() + 1, dt.getMonth(), dt.getDate()); est = true; }
+    return { dt, est };
+  };
+  const md = (dt) => `${dt.getMonth() + 1}月${dt.getDate()}日`;
+  {
+    for (const x of DATA.studentMoney.contests.filter((c) => c.for && c.id !== "ksp_gp" && fitsFor(c, inp, M))) {
+      const key = x.deadline || x.event; if (!key) continue;
+      const { dt, est } = nextDate(key);
+      const isEvent = !x.deadline;
+      add({ date: dt, kind: "賞金",
+        when: est ? `例年${dt.getMonth() + 1}月ごろ${isEvent ? "開催" : "締切"}（見込み）` : `${md(dt)}${isEvent ? "開催" : "締切"}`,
+        title: `${x.name.replace(/（.*$/, "")}に${isEvent ? "出る" : "応募する"}`,
+        body: `${esc(x.prize)}。対象：${esc(x.who)}。<br>${esc(x.when)}。${est ? "<br>今年度の日程はまだ出ていないので、前年度の時期から見込みを出しています。" : ""}`,
+        gain: "賞金と、プランへの意見・人とのつながり。",
+        url: x.url, checked: x.checked, official: x.official });
+    }
+  }
+  {
+    for (const x of DATA.studentMoney.grants.filter((c) => c.for && fitsFor(c, inp, M)))
+      add({ date: TODAY, when: "今すぐ確認", kind: "支援金", title: `${x.name.replace(/（.*$/, "")}の募集時期を確認する`,
+        body: `${esc(x.prize)}。対象：${esc(x.who)}。<br>${esc(x.when)}。`, gain: "学生だけが応募できる活動資金。",
+        url: x.url, checked: x.checked, official: x.official });
+  }
+
+  // 選んだ集め方に合わないステップは外す
+  const kept = steps;
+  kept.sort((a, b) => a.date - b.date);
+  return { steps: kept, warns, U, M };
 }
 
 // ---------- 表示 ----------
+// 取り逃さないための順番（順番を間違えると使えなくなるもの）
+function orderBox(steps, inp, M) {
+  const subs = steps.filter((s) => s.kind === "補助金");
+  const rules = [];
+  if (steps.some((s) => /創業塾|証明書/.test(s.title))) rules.push("創業塾の証明書は、開業・会社の登記より前にもらう。後からでは、会社を作るときの登録免許税の半額などが使えない。");
+  if (M.pref === "kyoto") rules.push("京都府の起業支援補助金は、募集の前から商工会のコンサルティングを受けていないと申し込めない。");
+  if (subs.length) rules.push("開業日によって使える補助金が変わる（開業後1年以内が条件のものなど）。開業日を決める前に、下の申し込み時期を見る。");
+  rules.push("補助金は、交付が決まる前に契約・支払いしたものは対象外。物件や設備の契約は、決まってから。");
+  return `<div class="order-box"><b>取り逃さないための順番</b>
+    <ol class="small">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>
+    ${subs.length ? `<b>補助金の申し込み時期（近い順）</b><ul class="small">${subs.map((s) => `<li>${esc(s.when)}：${esc(s.title)}</li>`).join("")}</ul>` : ""}</div>`;
+}
 function render({ steps, warns, U, M }, inp) {
   const money = steps.filter((s) => s.kind === "補助金").length;
   $("summary").innerHTML = `
     <b>${esc(U.name)}の学生が、${esc(M.name)}で${esc(inp.open.replace("-", "年"))}月に開業する場合</b>
     <p style="margin:6px 0">やること ${steps.length}個、使えそうな補助金 ${money}個です。上から順に進めてください。</p>
-    ${warns.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}`;
+    ${warns.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
+    ${orderBox(steps, inp, M)}`;
 
   $("steps").innerHTML = steps.map((s, i) => `
     <li><article class="card step">
